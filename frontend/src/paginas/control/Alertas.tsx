@@ -57,7 +57,7 @@ export function Alertas() {
                 ),
             },
             { titulo: 'Descripción', celda: (a) => <span className="text-[0.8125rem]">{a.alerta.descripcion}</span> },
-            { titulo: 'Ref.', celda: (a) => <span className="cifra text-[0.8125rem] text-tenue">{a.alerta.referencia}</span> },
+            { titulo: 'Ref.', celda: (a) => <span className="cifra text-[0.8125rem] whitespace-nowrap text-tenue">{a.alerta.referencia}</span> },
             {
               titulo: 'Estado',
               celda: (a) =>

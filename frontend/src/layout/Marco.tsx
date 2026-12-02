@@ -31,7 +31,8 @@ export function Logo({ claro = false }: { claro?: boolean }) {
 
 function iniciales(nombre: string | undefined) {
   if (!nombre) return ''
-  const partes = nombre.trim().split(/\s+/)
+  // Los usuarios demo llevan una aclaración entre paréntesis ("Andrés Pérez (cajero Bogotá)"): no cuenta.
+  const partes = nombre.replace(/\(.*?\)/g, ' ').trim().split(/\s+/).filter(Boolean)
   return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase()
 }
 
