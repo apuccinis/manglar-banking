@@ -52,7 +52,7 @@ uv run python -m app.infraestructura.seed            # carga datos demo
 uv run uvicorn app.infraestructura.main:app --reload  # API + Swagger en http://localhost:8000/docs
 uv run pytest
 uv run ruff check . && uv run lint-imports
-uv run python -m app.adaptadores.entrada.batch.cierre_diario   # proceso batch de cierre diario
+uv run python -m app.infraestructura.cierre_diario [--fecha AAAA-MM-DD]   # batch de cierre diario
 
 # Frontend
 cd frontend && npm install && npm run dev             # http://localhost:5173

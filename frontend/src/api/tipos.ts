@@ -91,3 +91,10 @@ export type Extracto = { cuenta: Cuenta; titular: Cliente; total: number; movimi
 export type Operacion = { referencia: string; saldo_resultante: string; autorizacion: string | null; transacciones: Transaccion[] }
 export type Notificacion = { id_cliente: number | null; canal: string; destinatario: string; asunto: string; mensaje: string; fecha_hora: string }
 export type Pagina<T> = { total: number; elementos: T[] }
+
+export type Cuota = { id_cuota: number; numero: number; fecha_vencimiento: string; capital: string; interes: string; valor: string; estado: string }
+export type Linea = { linea: string; tasa_ea: string; plazo_min: number; plazo_max: number; monto_min: string; monto_max: string }
+export type Simulacion = { linea: string; monto: string; tasa_ea: string; plazo_meses: number; cuota: string; total_intereses: string; tabla: Cuota[] }
+export type DetalleCredito = { credito: Credito; cliente: Cliente; cuota_mensual: string; cuotas: Cuota[]; evaluaciones: Evaluacion[] }
+export type ItemBandeja = { credito: Credito; cliente: Cliente }
+export type TasaCDT = { plazo_desde_dias: number; tasa_ea: string }

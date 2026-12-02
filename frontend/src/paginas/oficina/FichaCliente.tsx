@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api/cliente'
 import type { Cuenta, Ficha } from '../../api/tipos'
 import { useSesion } from '../../auth/sesion'
@@ -50,7 +50,24 @@ export function FichaCliente() {
 
   return (
     <>
-      <Titulo sub={`${c.tipo_documento} ${c.numero_documento} · ${c.ciudad} · vinculado el ${fecha(c.fecha_vinculacion)}`}>{c.nombre_razon_social}</Titulo>
+      <Titulo
+        sub={`${c.tipo_documento} ${c.numero_documento} · ${c.ciudad} · vinculado el ${fecha(c.fecha_vinculacion)}`}
+        acciones={
+          puede('ABRIR_PRODUCTOS') &&
+          c.estado_kyc === 'APROBADO' && (
+            <>
+              <Link to={`/cdt?cliente=${c.id_cliente}`}>
+                <Boton variante="secundario">Constituir CDT</Boton>
+              </Link>
+              <Link to={`/credito/solicitar?cliente=${c.id_cliente}`}>
+                <Boton variante="secundario">Radicar crédito</Boton>
+              </Link>
+            </>
+          )
+        }
+      >
+        {c.nombre_razon_social}
+      </Titulo>
       <div className="mb-6 grid gap-6 lg:grid-cols-3">
         <Tarjeta titulo="KYC / SARLAFT">
           <dl className="grid grid-cols-2 gap-y-2 text-sm">

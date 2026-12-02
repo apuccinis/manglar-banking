@@ -15,10 +15,22 @@ from app.adaptadores.salida.persistencia.uow import UnidadDeTrabajoSQL
 from app.adaptadores.salida.plataforma.reloj import RelojSistema
 from app.casos_uso.bi.data_lake import RegistrarEventoEnDataLake
 from app.casos_uso.canales.notificaciones import ConsultarNotificaciones, NotificarCliente
+from app.casos_uso.captacion.cdt import ConstituirCDT, VencerCDTs
 from app.casos_uso.captacion.cuentas import AbrirCuenta, ConsultarMovimientos, ConsultarProductos
 from app.casos_uso.clientes.administrar import ActualizarCliente, BuscarClientes, ConsultarCliente
 from app.casos_uso.clientes.vincular import VincularCliente
+from app.casos_uso.colocacion.creditos import (
+    ConsultarCredito,
+    DecidirCredito,
+    DesembolsarCredito,
+    EvaluarCredito,
+    ListarCreditos,
+    PagarCuota,
+    SimularCredito,
+    SolicitarCredito,
+)
 from app.casos_uso.gobierno.autenticacion import IniciarSesion
+from app.casos_uso.operaciones.cierre_diario import ActualizarMora, CausarInteresesAhorro, EjecutarCierreDiario
 from app.casos_uso.operaciones.pagos import (
     Consignar,
     PagarPSE,
@@ -99,6 +111,43 @@ class Contenedor:
 
     def pagar_pse(self) -> PagarPSE:
         return PagarPSE(self.uow(), self.reloj, self.bus, self.pasarela)
+
+    # CDT (UC-004)
+    def constituir_cdt(self) -> ConstituirCDT:
+        return ConstituirCDT(self.uow(), self.reloj, self.bus)
+
+    # Colocación (UC-006 a UC-009)
+    def simular_credito(self) -> SimularCredito:
+        return SimularCredito(self.reloj)
+
+    def solicitar_credito(self) -> SolicitarCredito:
+        return SolicitarCredito(self.uow(), self.reloj, self.bus)
+
+    def evaluar_credito(self) -> EvaluarCredito:
+        return EvaluarCredito(self.uow(), self.central_riesgo, self.reloj, self.bus)
+
+    def decidir_credito(self) -> DecidirCredito:
+        return DecidirCredito(self.uow(), self.reloj, self.bus)
+
+    def desembolsar_credito(self) -> DesembolsarCredito:
+        return DesembolsarCredito(self.uow(), self.reloj, self.bus)
+
+    def pagar_cuota(self) -> PagarCuota:
+        return PagarCuota(self.uow(), self.reloj, self.bus)
+
+    def consultar_credito(self) -> ConsultarCredito:
+        return ConsultarCredito(self.uow())
+
+    def listar_creditos(self) -> ListarCreditos:
+        return ListarCreditos(self.uow())
+
+    # Batch de cierre diario
+    def cierre_diario(self) -> EjecutarCierreDiario:
+        return EjecutarCierreDiario(
+            CausarInteresesAhorro(self.uow(), self.reloj, self.bus),
+            VencerCDTs(self.uow(), self.reloj, self.bus),
+            ActualizarMora(self.uow(), self.reloj),
+        )
 
     # Riesgos (UC-013), canales y BI: consumidores de eventos
     def monitorear_transaccion(self) -> MonitorearTransaccion:

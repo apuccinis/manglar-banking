@@ -13,6 +13,8 @@ def redactar(evento: ev.EventoDominio) -> tuple[str, str] | None:
             return "Bienvenido a Manglar", "Tu vinculación fue aprobada. Ya puedes abrir productos con nosotros."
         case ev.CuentaAbierta(numero_cuenta=n, tipo=t):
             return "Cuenta abierta", f"Abrimos tu cuenta {t.lower()} terminada en {n[-4:]}."
+        case ev.TransaccionRegistrada(tipo="ABONO_INTERESES" | "CAPITALIZACION_CDT"):
+            return None  # movimientos del batch: van en el extracto, no se notifican uno a uno
         case ev.TransaccionRegistrada(tipo=t, valor=v, numero_cuenta=n, saldo_resultante=s, canal=c):
             return (
                 "Movimiento en tu cuenta",

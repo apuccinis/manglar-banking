@@ -52,3 +52,16 @@ tablas, columnas y tipos. Estas son las extensiones, todas opcionales (nullable)
     queda contabilizado y auditado igual que en operación.
 14. **Fecha-hora.** Se guarda en hora local de Bogotá sin zona (SQLite no guarda zonas) y el adaptador la devuelve con
     zona `America/Bogota`.
+15. **Pago de cuota.** Se paga siempre la cuota pendiente más antigua y completa (la Figura 2 no tiene columna para
+    abonos parciales). El asiento separa interés (410205) y capital (140505): "primero interés, luego capital".
+    No se cobran intereses de mora (fuera del alcance del prototipo).
+16. **Renovación de CDT.** Los intereses se capitalizan y se registra una `Transaccion` `CAPITALIZACION_CDT` sobre la
+    cuenta que fondeó el CDT, de sentido neutro (no mueve el saldo de la cuenta), para que el asiento
+    gasto de intereses / CDT cuelgue de una transacción como exige la Figura 2.
+17. **Intentos bloqueados.** Aprobar por encima de la atribución lanza `ExcedeAtribucion` (HTTP 422); el intento queda
+    en la auditoría con la acción `INTENTO_BLOQUEADO`.
+18. **Cierre diario idempotente.** La causación de intereses usa la referencia `INT-AAAAMMDD`; si la cuenta ya tiene
+    esa referencia, no se vuelve a causar.
+19. **Quién desembolsa.** El enunciado asigna UC-008/UC-009 a "Operaciones"; en el prototipo lo hacen el analista y el
+    gerente (permiso `DESEMBOLSAR_CREDITO`), y el pago de cuotas lo hace el cliente por canal digital o el cajero.
+20. **Comité de crédito.** Se representa con el rol DIRECTOR_FINANCIERO (atribución sin tope).

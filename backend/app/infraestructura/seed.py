@@ -12,11 +12,19 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from app.adaptadores.salida.plataforma.reloj import RelojFijo, RelojSistema
+from app.casos_uso.captacion.cdt import ComandoConstituirCDT
 from app.casos_uso.captacion.cuentas import ComandoAbrirCuenta
 from app.casos_uso.clientes.vincular import ComandoVincularCliente
+from app.casos_uso.colocacion.creditos import (
+    ComandoDecidirCredito,
+    ComandoDesembolsar,
+    ComandoPagarCuota,
+    ComandoSolicitarCredito,
+)
 from app.casos_uso.operaciones.pagos import ComandoEfectivo, ComandoPSE, ComandoTransferencia
 from app.entidades.captacion import CuentaDeposito, TipoCuenta
 from app.entidades.clientes import Cliente, TipoCliente
+from app.entidades.colocacion import LineaCredito, Recomendacion
 from app.entidades.errores import ErrorDominio
 from app.entidades.gobierno import Actor, Canal, CodigoCanal, Rol, Usuario
 from app.entidades.parametros import CIUDADES
@@ -367,9 +375,145 @@ class Sembrador:
         for k in range(5):
             plan.append((base + timedelta(minutes=k), self.pse(demo, cuenta, Decimal(120_000 + k * 10_000))))
 
+        self.colocacion_y_cdt(plan)
         for momento, accion in sorted(plan, key=lambda p: p[0]):
             self.ejecutar(momento, accion)
         log.info("Movimientos históricos: %s operaciones programadas.", len(plan))
+
+    # ---------------- CDT y créditos
+    def credito(
+        self,
+        plan: list[tuple[datetime, Callable[[], object]]],
+        demo: ClienteDemo,
+        linea: LineaCredito,
+        monto: int,
+        plazo: int,
+        dia: int,
+        pagos: int,
+        hasta: str = "DESEMBOLSADO",
+    ) -> None:
+        analista = actor_de("analista.bogota", Rol.ANALISTA_CREDITO, "Bogotá")
+        aprobador = (
+            analista
+            if monto <= 50_000_000
+            else actor_de("gerente.bogota", Rol.GERENTE_OFICINA, "Bogotá")
+            if monto <= 200_000_000
+            else actor_de("director.financiero", Rol.DIRECTOR_FINANCIERO)
+        )
+        cuenta = demo.cuentas[0]
+        creado: list[int] = []
+
+        def originar() -> None:
+            cred = self.c.solicitar_credito().ejecutar(
+                ComandoSolicitarCredito(
+                    self._asesor(demo.cliente.ciudad),
+                    demo.cliente.id_cliente or 0,
+                    linea,
+                    Dinero(Decimal(monto)),
+                    plazo,
+                )
+            )
+            creado.append(cred.id_credito or 0)
+            if hasta == "SOLICITADO":
+                return
+            self.reloj.avanzar(hours=2)
+            evaluacion = self.c.evaluar_credito().ejecutar(analista, creado[0])
+            if hasta == "EN_EVALUACION":
+                return
+            self.reloj.avanzar(hours=3)
+            aprobar = evaluacion.recomendacion != Recomendacion.RECHAZAR
+            motivo = "Cumple política de crédito" if aprobar else "Puntaje por debajo del mínimo"
+            self.c.decidir_credito().ejecutar(ComandoDecidirCredito(aprobador, creado[0], aprobar, motivo))
+            if aprobar and hasta == "DESEMBOLSADO":
+                self.reloj.avanzar(days=1)
+                self.c.desembolsar_credito().ejecutar(ComandoDesembolsar(analista, creado[0], cuenta.numero_cuenta))
+
+        inicio = self._momento(dia)
+        plan.append((inicio, originar))
+        for k in range(pagos):
+            momento = inicio + timedelta(days=30 * (k + 1) + self.azar.randint(0, 2))
+            plan.append(
+                (
+                    momento,
+                    lambda: (
+                        self.c.pagar_cuota().ejecutar(
+                            ComandoPagarCuota(
+                                self._cajero(demo.cliente.ciudad), creado[0], cuenta.numero_cuenta, CodigoCanal.OFICINA
+                            )
+                        )
+                        if creado
+                        else None
+                    ),
+                )
+            )
+
+    def cdt(
+        self,
+        plan: list[tuple[datetime, Callable[[], object]]],
+        demo: ClienteDemo,
+        monto: int,
+        plazo: int,
+        renovar: bool,
+        dia: int,
+    ) -> None:
+        cuenta = demo.cuentas[0]
+
+        def constituir() -> None:
+            # El cliente consigna el dinero en la oficina y con él constituye el CDT.
+            self.consignar(demo, cuenta, Decimal(monto))()
+            self.reloj.avanzar(minutes=20)
+            self.c.constituir_cdt().ejecutar(
+                ComandoConstituirCDT(
+                    self._asesor(demo.cliente.ciudad),
+                    demo.cliente.id_cliente or 0,
+                    cuenta.numero_cuenta,
+                    Dinero(Decimal(monto)),
+                    plazo,
+                    renovar,
+                    CodigoCanal.OFICINA,
+                )
+            )
+
+        plan.append((self._momento(dia), constituir))
+
+    def colocacion_y_cdt(self, plan: list[tuple[datetime, Callable[[], object]]]) -> None:
+        personal, empresa = self.clientes[0], self.clientes[1]
+        otros = [d for d in self.clientes[2:] if d.cuentas]
+        L = LineaCredito
+        # Créditos vigentes y al día, en mora (sin pagos) y la cartera de la empresa demo.
+        self.credito(plan, empresa, L.VEHICULAR, 120_000_000, 60, 5, 2)
+        self.credito(plan, personal, L.EDUCATIVO, 12_000_000, 24, 6, 2)
+        for i, (linea, monto, plazo, pagos) in enumerate(
+            [
+                (L.LIBRE_INVERSION, 18_000_000, 36, 2),
+                (L.VEHICULAR, 45_000_000, 60, 2),
+                (L.HIPOTECARIO, 260_000_000, 180, 2),
+                (L.LIBRE_INVERSION, 9_000_000, 24, 0),  # en mora > 60 días
+                (L.EDUCATIVO, 6_500_000, 18, 1),  # en mora 1-30
+                (L.LIBRE_INVERSION, 35_000_000, 48, 0),  # en mora 31-60
+                (L.VEHICULAR, 70_000_000, 72, 1),
+                (L.LIBRE_INVERSION, 4_000_000, 12, 2),
+            ]
+        ):
+            dia = 8 + i * 3 if pagos or i != 5 else 40
+            self.credito(plan, otros[i * 3 % len(otros)], linea, monto, plazo, dia, pagos)
+        # Bandeja de evaluación para la demo.
+        self.credito(plan, otros[4], L.VEHICULAR, 38_000_000, 48, DIAS_HISTORIA - 3, 0, hasta="SOLICITADO")
+        self.credito(plan, otros[9], L.LIBRE_INVERSION, 150_000_000, 60, DIAS_HISTORIA - 2, 0, hasta="SOLICITADO")
+        self.credito(plan, otros[12], L.EDUCATIVO, 15_000_000, 36, DIAS_HISTORIA - 1, 0, hasta="EN_EVALUACION")
+        # CDT: algunos vencen durante la historia y los liquida el cierre diario.
+        self.cdt(plan, personal, 5_000_000, 360, False, 4)
+        self.cdt(plan, empresa, 60_000_000, 180, True, 7)
+        for i, (monto, plazo, renovar) in enumerate(
+            [
+                (2_000_000, 30, False),
+                (3_500_000, 60, True),
+                (8_000_000, 90, False),
+                (1_500_000, 540, False),
+                (4_000_000, 30, True),
+            ]
+        ):
+            self.cdt(plan, otros[(i * 5 + 1) % len(otros)], monto, plazo, renovar, 5 + i * 4)
 
 
 def sembrar_demo(c: Contenedor, reloj: RelojFijo) -> None:
@@ -378,6 +522,10 @@ def sembrar_demo(c: Contenedor, reloj: RelojFijo) -> None:
     s = Sembrador(c, reloj, inicio)
     s.clientes_y_cuentas()
     s.movimientos()
+    # Cierre diario de los últimos días: causa intereses, liquida CDT vencidos y marca la mora.
+    for dias_atras in (2, 1):
+        reloj.fijar((hoy - timedelta(days=dias_atras)).replace(hour=23, minute=30, second=0))
+        c.cierre_diario().ejecutar(reloj.hoy())
     reloj.fijar(hoy)
 
 

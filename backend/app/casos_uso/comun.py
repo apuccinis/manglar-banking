@@ -13,9 +13,12 @@ from app.entidades.auditoria import RegistroAuditoria
 from app.entidades.captacion import CuentaDeposito
 from app.entidades.errores import DatoInvalido, NoEncontrado
 from app.entidades.eventos import TransaccionRegistrada
-from app.entidades.gobierno import Actor, CodigoCanal, validar_canal_para_actor
+from app.entidades.gobierno import Actor, CodigoCanal, Rol, validar_canal_para_actor
 from app.entidades.operaciones import Desglose, Sentido, TipoTransaccion, Transaccion, contabilizar
 from app.entidades.valores import Dinero
+
+# Actor con el que se registran los procesos batch (cierre diario).
+ACTOR_BATCH = Actor(username="batch.cierre", rol=Rol.ADMIN_TI)
 
 
 class Auditor:

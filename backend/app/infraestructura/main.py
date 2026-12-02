@@ -6,7 +6,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.adaptadores.entrada.api_rest.errores import registrar_manejadores
-from app.adaptadores.entrada.api_rest.routers import autenticacion, captacion, clientes, operaciones, sistema
+from app.adaptadores.entrada.api_rest.routers import (
+    autenticacion,
+    captacion,
+    cdt,
+    clientes,
+    colocacion,
+    operaciones,
+    sistema,
+)
 from app.infraestructura.config import obtener_configuracion
 from app.infraestructura.contenedor import Contenedor
 
@@ -23,7 +31,10 @@ ROUTERS = [
     autenticacion.router,
     clientes.router,
     captacion.router,
+    cdt.router,
+    colocacion.router,
     operaciones.router,
+    cdt.batch,
     operaciones.notificaciones,
 ]
 
