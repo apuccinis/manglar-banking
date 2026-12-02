@@ -30,15 +30,11 @@ def estado_http(error: ErrorDominio) -> int:
 def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(ErrorDominio)
     async def _dominio(_: Request, error: ErrorDominio) -> JSONResponse:
-        return JSONResponse(
-            status_code=estado_http(error), content={"codigo": error.codigo, "mensaje": error.mensaje}
-        )
+        return JSONResponse(status_code=estado_http(error), content={"codigo": error.codigo, "mensaje": error.mensaje})
 
     @app.exception_handler(RequestValidationError)
     async def _validacion(_: Request, error: RequestValidationError) -> JSONResponse:
-        detalles = [
-            f"{'.'.join(str(p) for p in e['loc'] if p != 'body')}: {e['msg']}" for e in error.errors()
-        ]
+        detalles = [f"{'.'.join(str(p) for p in e['loc'] if p != 'body')}: {e['msg']}" for e in error.errors()]
         return JSONResponse(
             status_code=422,
             content={"codigo": "VALIDACION", "mensaje": "; ".join(detalles), "detalles": error.errors()},

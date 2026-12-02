@@ -10,7 +10,7 @@ from app.adaptadores.salida.plataforma.reloj import RelojFijo
 from app.infraestructura.config import Configuracion
 from app.infraestructura.contenedor import Contenedor
 from app.infraestructura.main import crear_app
-from app.infraestructura.seed import CONTRASENA_DEMO, sembrar
+from app.infraestructura.seed import CONTRASENA_DEMO, sembrar_base
 
 BOGOTA = ZoneInfo("America/Bogota")
 
@@ -25,7 +25,7 @@ def contenedor(tmp_path) -> Contenedor:
     )
     c = Contenedor(config, reloj=RelojFijo(datetime(2026, 11, 2, 9, 0, tzinfo=BOGOTA)))
     Base.metadata.create_all(c.motor)
-    sembrar(c)
+    sembrar_base(c)
     return c
 
 
@@ -38,9 +38,7 @@ def cliente_http(contenedor: Contenedor) -> Iterator[TestClient]:
 @pytest.fixture
 def token(cliente_http: TestClient):
     def _token(username: str) -> dict[str, str]:
-        r = cliente_http.post(
-            "/api/v1/auth/login", json={"username": username, "contrasena": CONTRASENA_DEMO}
-        )
+        r = cliente_http.post("/api/v1/auth/login", json={"username": username, "contrasena": CONTRASENA_DEMO})
         assert r.status_code == 200, r.text
         return {"Authorization": f"Bearer {r.json()['token']}"}
 

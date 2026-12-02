@@ -1,8 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useSesion } from './auth/sesion'
 import { Marco } from './layout/Marco'
+import { MisProductos } from './paginas/cliente/MisProductos'
+import { Movimientos } from './paginas/cliente/Movimientos'
+import { PagarPSE, Transferir } from './paginas/cliente/Transferir'
 import { Inicio } from './paginas/Inicio'
 import { Login } from './paginas/Login'
+import { Caja } from './paginas/oficina/Caja'
+import { Clientes } from './paginas/oficina/Clientes'
+import { FichaCliente } from './paginas/oficina/FichaCliente'
+import { VincularCliente } from './paginas/oficina/VincularCliente'
 
 export function Aplicacion() {
   const { sesion } = useSesion()
@@ -12,6 +19,14 @@ export function Aplicacion() {
     <Routes>
       <Route element={<Marco />}>
         <Route index element={<Inicio />} />
+        <Route path="mis-productos" element={<MisProductos />} />
+        <Route path="transferencias" element={<Transferir />} />
+        <Route path="pagos" element={<PagarPSE />} />
+        <Route path="cuentas/:numero" element={<Movimientos />} />
+        <Route path="clientes" element={<Clientes />} />
+        <Route path="clientes/nuevo" element={<VincularCliente />} />
+        <Route path="clientes/:id" element={<FichaCliente />} />
+        <Route path="caja" element={<Caja />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

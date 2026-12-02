@@ -5,4 +5,12 @@ export type OpcionMenu = { ruta: string; etiqueta: string; permiso: string | nul
 
 export const MENU: OpcionMenu[] = [
   { ruta: '/', etiqueta: 'Inicio', permiso: null, grupo: 'General' },
+  // Portal web / app / portal empresarial
+  { ruta: '/mis-productos', etiqueta: 'Mis productos', permiso: 'VER_PRODUCTOS_PROPIOS', grupo: 'Portal del cliente' },
+  { ruta: '/transferencias', etiqueta: 'Transferencias', permiso: 'OPERAR_CANAL_DIGITAL', grupo: 'Portal del cliente' },
+  { ruta: '/pagos', etiqueta: 'Pagos PSE', permiso: 'OPERAR_CANAL_DIGITAL', grupo: 'Portal del cliente' },
+  // Oficinas y cajas
+  { ruta: '/clientes', etiqueta: 'Clientes', permiso: 'VER_CLIENTES', grupo: 'Oficina' },
+  { ruta: '/clientes/nuevo', etiqueta: 'Vincular cliente', permiso: 'GESTIONAR_CLIENTES', grupo: 'Oficina' },
+  { ruta: '/caja', etiqueta: 'Caja', permiso: 'OPERAR_CAJA', grupo: 'Oficina' },
 ]

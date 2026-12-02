@@ -33,7 +33,7 @@ export function Marco() {
                   <NavLink
                     key={o.ruta}
                     to={o.ruta}
-                    end={o.ruta === '/'}
+                    end
                     className={({ isActive }) =>
                       `block rounded-md px-2 py-1.5 text-sm transition ${isActive ? 'bg-manglar-800 text-white' : 'text-arena-100/80 hover:bg-manglar-900 hover:text-white'}`
                     }

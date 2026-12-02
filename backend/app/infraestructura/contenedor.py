@@ -1,9 +1,33 @@
-"""Composition root: el único lugar que conoce todas las capas y arma las dependencias."""
+"""Composition root: el único lugar que conoce todas las capas y arma las dependencias.
 
+Cambiar un adaptador (SQLite -> Aurora PostgreSQL, bus en memoria -> Kafka, mocks -> integraciones reales)
+es cambiar una línea aquí; los casos de uso y las entidades no se tocan.
+"""
+
+from app.adaptadores.entrada.eventos.consumidores import registrar_consumidores
+from app.adaptadores.salida.centrales_riesgo.simulada import CentralRiesgoSimulada
+from app.adaptadores.salida.data_lake.archivos_jsonl import DataLakeArchivos
+from app.adaptadores.salida.eventos.bus_memoria import BusEnMemoria
+from app.adaptadores.salida.listas_restrictivas.archivo_json import ListasRestrictivasArchivo
+from app.adaptadores.salida.notificaciones.bandeja_bd import NotificadorBandeja
+from app.adaptadores.salida.pagos.pasarela_simulada import PasarelaPagosSimulada
 from app.adaptadores.salida.persistencia.uow import UnidadDeTrabajoSQL
 from app.adaptadores.salida.plataforma.reloj import RelojSistema
+from app.casos_uso.bi.data_lake import RegistrarEventoEnDataLake
+from app.casos_uso.canales.notificaciones import ConsultarNotificaciones, NotificarCliente
+from app.casos_uso.captacion.cuentas import AbrirCuenta, ConsultarMovimientos, ConsultarProductos
+from app.casos_uso.clientes.administrar import ActualizarCliente, BuscarClientes, ConsultarCliente
+from app.casos_uso.clientes.vincular import VincularCliente
 from app.casos_uso.gobierno.autenticacion import IniciarSesion
+from app.casos_uso.operaciones.pagos import (
+    Consignar,
+    PagarPSE,
+    Retirar,
+    TransferirACH,
+    TransferirEntreCuentas,
+)
 from app.casos_uso.puertos.salida import Reloj
+from app.casos_uso.riesgos.monitoreo import MonitorearTransaccion
 from app.infraestructura.config import Configuracion
 from app.infraestructura.db import crear_fabrica_sesiones, crear_motor
 from app.infraestructura.seguridad import HasherArgon2, ServicioTokensJWT
@@ -17,6 +41,14 @@ class Contenedor:
         self.reloj: Reloj = reloj or RelojSistema(config.zona_horaria)
         self.hasher = HasherArgon2()
         self._tokens = ServicioTokensJWT(config.jwt_secreto, config.jwt_minutos)
+        # Adaptadores de salida (simulados)
+        self.listas = ListasRestrictivasArchivo()
+        self.central_riesgo = CentralRiesgoSimulada()
+        self.pasarela = PasarelaPagosSimulada()
+        self.notificador = NotificadorBandeja(self.sesiones)
+        self.data_lake = DataLakeArchivos(config.dir_salidas / "data_lake")
+        self.bus = BusEnMemoria()
+        registrar_consumidores(self.bus, self)
 
     # --- puertos de salida ---
     def uow(self) -> UnidadDeTrabajoSQL:
@@ -25,6 +57,58 @@ class Contenedor:
     def tokens(self) -> ServicioTokensJWT:
         return self._tokens
 
-    # --- casos de uso (una instancia nueva por petición) ---
+    # --- casos de uso: una instancia nueva por petición ---
     def iniciar_sesion(self) -> IniciarSesion:
         return IniciarSesion(self.uow(), self.hasher, self._tokens)
+
+    # Gestión de clientes (UC-001)
+    def vincular_cliente(self) -> VincularCliente:
+        return VincularCliente(self.uow(), self.listas, self.reloj, self.bus)
+
+    def buscar_clientes(self) -> BuscarClientes:
+        return BuscarClientes(self.uow())
+
+    def consultar_cliente(self) -> ConsultarCliente:
+        return ConsultarCliente(self.uow())
+
+    def actualizar_cliente(self) -> ActualizarCliente:
+        return ActualizarCliente(self.uow(), self.reloj)
+
+    # Captación (UC-002, UC-003, UC-005)
+    def abrir_cuenta(self) -> AbrirCuenta:
+        return AbrirCuenta(self.uow(), self.reloj, self.bus)
+
+    def consultar_productos(self) -> ConsultarProductos:
+        return ConsultarProductos(self.uow())
+
+    def consultar_movimientos(self) -> ConsultarMovimientos:
+        return ConsultarMovimientos(self.uow())
+
+    # Operaciones y pagos (UC-010)
+    def consignar(self) -> Consignar:
+        return Consignar(self.uow(), self.reloj, self.bus)
+
+    def retirar(self) -> Retirar:
+        return Retirar(self.uow(), self.reloj, self.bus)
+
+    def transferir_entre_cuentas(self) -> TransferirEntreCuentas:
+        return TransferirEntreCuentas(self.uow(), self.reloj, self.bus)
+
+    def transferir_ach(self) -> TransferirACH:
+        return TransferirACH(self.uow(), self.reloj, self.bus, self.pasarela)
+
+    def pagar_pse(self) -> PagarPSE:
+        return PagarPSE(self.uow(), self.reloj, self.bus, self.pasarela)
+
+    # Riesgos (UC-013), canales y BI: consumidores de eventos
+    def monitorear_transaccion(self) -> MonitorearTransaccion:
+        return MonitorearTransaccion(self.uow(), self.reloj, self.bus)
+
+    def notificar_cliente(self) -> NotificarCliente:
+        return NotificarCliente(self.uow(), self.notificador, self.reloj)
+
+    def consultar_notificaciones(self) -> ConsultarNotificaciones:
+        return ConsultarNotificaciones(self.notificador)
+
+    def registrar_evento_data_lake(self) -> RegistrarEventoEnDataLake:
+        return RegistrarEventoEnDataLake(self.data_lake)

@@ -68,9 +68,7 @@ PERMISOS_POR_ROL: dict[Rol, frozenset[Permiso]] = {
     Rol.ANALISTA_CREDITO: frozenset(_CREDITO),
     Rol.GERENTE_OFICINA: frozenset(_CREDITO | {_P.VER_BI}),
     Rol.DIRECTOR_FINANCIERO: frozenset(_CREDITO | {_P.VER_CONTABILIDAD, _P.VER_BI}),
-    Rol.OFICIAL_RIESGOS: frozenset(
-        {_P.VER_CLIENTES, _P.VER_CREDITOS, _P.GESTIONAR_RIESGOS, _P.GENERAR_REPORTES}
-    ),
+    Rol.OFICIAL_RIESGOS: frozenset({_P.VER_CLIENTES, _P.VER_CREDITOS, _P.GESTIONAR_RIESGOS, _P.GENERAR_REPORTES}),
     Rol.OFICIAL_SEGURIDAD: frozenset({_P.GESTIONAR_USUARIOS}),
     Rol.AUDITOR: frozenset({_P.VER_AUDITORIA, _P.VER_CONTABILIDAD}),
     Rol.ADMIN_TI: frozenset({_P.ADMINISTRAR_INFRAESTRUCTURA, _P.ADMINISTRAR_CANALES}),
@@ -149,3 +147,17 @@ class Canal:
     def exigir_habilitado(self) -> None:
         if not self.habilitado:
             raise CanalDeshabilitado(f"El canal {self.codigo} está deshabilitado.")
+
+
+CANALES_FUNCIONARIO = frozenset({CodigoCanal.OFICINA, CodigoCanal.H2H, CodigoCanal.BATCH})
+
+
+def validar_canal_para_actor(actor: Actor, canal: CodigoCanal) -> None:
+    """Los clientes operan por canales digitales; los funcionarios, por oficina (o procesos H2H y batch)."""
+    if actor.es_cliente:
+        if canal not in CANALES_DIGITALES_CLIENTE:
+            raise AccesoDenegado("Los clientes operan por los canales WEB, MOVIL o CORPORATIVO.")
+        if canal == CodigoCanal.CORPORATIVO and actor.rol != Rol.CLIENTE_CORPORATIVO:
+            raise AccesoDenegado("El portal empresarial es solo para clientes corporativos.")
+    elif canal not in CANALES_FUNCIONARIO:
+        raise AccesoDenegado("Los funcionarios registran operaciones por el canal OFICINA.")

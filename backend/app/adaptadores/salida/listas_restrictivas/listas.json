@@ -1,0 +1,11 @@
+{
+  "_nota": "Datos ficticios para la demo. Simula la consulta a UIAF y listas restrictivas (SARLAFT).",
+  "BLOQUEO": [
+    {"tipo_documento": "CC", "numero_documento": "79999001", "lista": "UIAF-ONU"},
+    {"tipo_documento": "CC", "numero_documento": "1099999002", "lista": "OFAC-SDN"},
+    {"tipo_documento": "NIT", "numero_documento": "900999003", "lista": "UIAF-ONU"}
+  ],
+  "PEP": [
+    {"tipo_documento": "CC", "numero_documento": "52888004", "lista": "PEP"}
+  ]
+}

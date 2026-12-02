@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.adaptadores.entrada.api_rest.errores import registrar_manejadores
-from app.adaptadores.entrada.api_rest.routers import autenticacion, sistema
+from app.adaptadores.entrada.api_rest.routers import autenticacion, captacion, clientes, operaciones, sistema
 from app.infraestructura.config import obtener_configuracion
 from app.infraestructura.contenedor import Contenedor
 
@@ -18,7 +18,14 @@ adaptadores de entrada y salida, e infraestructura. Los endpoints se agrupan por
 diagrama "Casos de uso". Integraciones externas simuladas; datos ficticios.
 """
 
-ROUTERS = [sistema.router, autenticacion.router]
+ROUTERS = [
+    sistema.router,
+    autenticacion.router,
+    clientes.router,
+    captacion.router,
+    operaciones.router,
+    operaciones.notificaciones,
+]
 
 
 def crear_app(contenedor: Contenedor | None = None) -> FastAPI:
