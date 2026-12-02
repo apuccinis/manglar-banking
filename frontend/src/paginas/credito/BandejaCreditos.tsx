@@ -33,14 +33,16 @@ export function BandejaCreditos() {
         Bandeja de créditos
       </Titulo>
       {soloCiudad && (
-        <p className="-mt-3 mb-4 text-sm text-manglar-800/70">Como gerente de oficina ves solo los créditos de clientes de {soloCiudad}.</p>
+        <p className="-mt-3 mb-5 text-sm text-tenue">Como gerente de oficina ves solo los créditos de clientes de {soloCiudad}.</p>
       )}
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-x-6 border-b border-bruma-200 text-sm" role="tablist">
         {FILTROS.map(([nombre], i) => (
           <button
             key={nombre}
+            role="tab"
+            aria-selected={filtro === i}
             onClick={() => setFiltro(i)}
-            className={`rounded-full px-3 py-1 text-sm ${filtro === i ? 'bg-manglar-800 text-white' : 'border border-arena-200 bg-white text-manglar-900'}`}
+            className={`-mb-px shrink-0 border-b-2 pb-2.5 whitespace-nowrap transition-colors ${filtro === i ? 'border-manglar-600 font-medium text-manglar-950' : 'border-transparent text-tenue hover:border-bruma-300 hover:text-tinta'}`}
           >
             {nombre}
           </button>
@@ -53,13 +55,13 @@ export function BandejaCreditos() {
           alClic={(i) => navegar(`/creditos/${i.credito.id_credito}`)}
           vacio="No hay créditos en este estado."
           columnas={[
-            { titulo: '#', celda: (i) => i.credito.id_credito },
+            { titulo: '#', celda: (i) => <span className="cifra text-tenue">{i.credito.id_credito}</span> },
             { titulo: 'Cliente', celda: (i) => <span className="font-medium">{i.cliente.nombre_razon_social}</span> },
             { titulo: 'Ciudad', celda: (i) => i.cliente.ciudad },
             { titulo: 'Línea', celda: (i) => texto(i.credito.linea) },
             { titulo: 'Monto', celda: (i) => <span className="cifra">{cop(i.credito.monto)}</span>, derecha: true },
-            { titulo: 'Plazo', celda: (i) => `${i.credito.plazo_meses} m` },
-            { titulo: 'Mora', celda: (i) => (i.credito.dias_mora ? `${i.credito.dias_mora} d (${i.credito.rango_mora})` : '—') },
+            { titulo: 'Plazo', celda: (i) => <span className="cifra whitespace-nowrap">{i.credito.plazo_meses} meses</span> },
+            { titulo: 'Mora', celda: (i) => (i.credito.dias_mora ? <span className="cifra whitespace-nowrap text-red-800">{i.credito.dias_mora} días ({i.credito.rango_mora})</span> : <span className="text-tenue">—</span>) },
             { titulo: 'Estado', celda: (i) => <Estado valor={i.credito.estado} /> },
           ]}
         />

@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, conParametros } from '../../api/cliente'
 import type { Credito, Linea, Simulacion } from '../../api/tipos'
 import { useSesion } from '../../auth/sesion'
-import { Aviso, Boton, Campo, Cifra, Entrada, Selector, Tabla, Tarjeta, Titulo } from '../../ui/componentes'
+import { Aviso, Boton, Campo, Cifra, Entrada, Estado, Selector, Tabla, Tarjeta, Titulo } from '../../ui/componentes'
 import { cop, fecha, porcentaje, texto } from '../../ui/formato'
 
 export function SolicitarCredito() {
@@ -29,13 +29,13 @@ export function SolicitarCredito() {
     <>
       <Titulo sub="Sistema francés de cuota fija: i = (1+EA)^(1/12) − 1; cuota = P·i / (1 − (1+i)^−n)">Simulador y solicitud de crédito</Titulo>
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
-        <Tarjeta titulo="Condiciones">
+        <Tarjeta titulo="Condiciones" className="self-start">
           <div className="space-y-4">
             <Campo etiqueta="Línea">
               <Selector value={linea} onChange={(e) => setLinea(e.target.value)} opciones={(lineas.data ?? []).map((l) => l.linea)} />
             </Campo>
             {condicion && (
-              <p className="text-xs text-manglar-800/70">
+              <p className="rounded-md bg-bruma-50 px-3 py-2 text-[0.8125rem] text-tenue">
                 Tasa {porcentaje(condicion.tasa_ea)} EA · plazo {condicion.plazo_min}–{condicion.plazo_max} meses · monto {cop(condicion.monto_min)} a {cop(condicion.monto_max)}
               </p>
             )}
@@ -64,7 +64,7 @@ export function SolicitarCredito() {
                 />
               </>
             ) : (
-              <p className="text-xs text-manglar-800/60">Para radicar, abre el simulador desde la ficha de un cliente.</p>
+              <p className="text-xs text-tenue">Para radicar, abre el simulador desde la ficha de un cliente.</p>
             )}
           </div>
         </Tarjeta>
@@ -92,12 +92,12 @@ export function TablaCuotas({ cuotas }: { cuotas: Simulacion['tabla'] | undefine
         filas={cuotas}
         clave={(q) => q.numero}
         columnas={[
-          { titulo: '#', celda: (q) => q.numero },
-          { titulo: 'Vence', celda: (q) => fecha(q.fecha_vencimiento) },
+          { titulo: '#', celda: (q) => <span className="cifra text-tenue">{q.numero}</span> },
+          { titulo: 'Vence', celda: (q) => <span className="cifra">{fecha(q.fecha_vencimiento)}</span> },
           { titulo: 'Capital', celda: (q) => <span className="cifra">{cop(q.capital)}</span>, derecha: true },
           { titulo: 'Interés', celda: (q) => <span className="cifra">{cop(q.interes)}</span>, derecha: true },
           { titulo: 'Cuota', celda: (q) => <span className="cifra font-medium">{cop(q.valor)}</span>, derecha: true },
-          ...(cuotas?.[0]?.id_cuota ? [{ titulo: 'Estado', celda: (q: Simulacion['tabla'][number]) => texto(q.estado) }] : []),
+          ...(cuotas?.[0]?.id_cuota ? [{ titulo: 'Estado', celda: (q: Simulacion['tabla'][number]) => <Estado valor={q.estado} /> }] : []),
         ]}
       />
     </div>

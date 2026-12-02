@@ -50,9 +50,9 @@ export function Transferir() {
     <>
       <Titulo sub="Entre cuentas Manglar o a otros bancos por ACH (simulado)">Transferencias</Titulo>
       <Tarjeta className="max-w-xl">
-        <div className="mb-5 inline-flex rounded-lg border border-arena-200 p-1 text-sm">
+        <div className="mb-6 inline-flex rounded-md bg-bruma-100 p-0.5 text-sm" role="group" aria-label="Destino">
           {(['MANGLAR', 'ACH'] as const).map((d) => (
-            <button key={d} type="button" onClick={() => setDestino(d)} className={`rounded-md px-3 py-1.5 ${destino === d ? 'bg-manglar-800 text-white' : 'text-manglar-900'}`}>
+            <button key={d} type="button" onClick={() => setDestino(d)} aria-pressed={destino === d} className={`rounded-[5px] px-3 py-1.5 transition-colors ${destino === d ? 'bg-white font-medium text-tinta shadow-[0_0_0_1px_var(--color-bruma-200)]' : 'text-tenue hover:text-tinta'}`}>
               {d === 'MANGLAR' ? 'A cuenta Manglar' : 'A otro banco (ACH)'}
             </button>
           ))}
@@ -79,7 +79,7 @@ export function Transferir() {
           )}
           <Aviso
             error={m.error}
-            exito={m.data && <>Operación aplicada. Referencia <span className="font-mono">{m.data.referencia}</span>{m.data.autorizacion ? ` · autorización ${m.data.autorizacion}` : ''}. Nuevo saldo: {cop(m.data.saldo_resultante)}.</>}
+            exito={m.data && <>Operación aplicada. Referencia <span className="cifra font-medium">{m.data.referencia}</span>{m.data.autorizacion ? `, autorización ${m.data.autorizacion}` : ''}. Nuevo saldo: {cop(m.data.saldo_resultante)}.</>}
           />
           <Boton type="submit" disabled={m.isPending}>{m.isPending ? 'Enviando…' : 'Transferir'}</Boton>
         </form>

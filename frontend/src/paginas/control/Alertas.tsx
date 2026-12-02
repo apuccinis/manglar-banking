@@ -31,7 +31,7 @@ export function Alertas() {
         acciones={
           <div className="flex items-center gap-3">
             <Selector value={tipo} onChange={(e) => setTipo(e.target.value)} opciones={[['', 'Todos los tipos'], 'AML', 'FRAUDE', 'CREDITICIO', 'OPERACIONAL']} />
-            <label className="flex items-center gap-1.5 text-sm whitespace-nowrap">
+            <label className="flex items-center gap-2 text-sm whitespace-nowrap">
               <input type="checkbox" checked={abiertas} onChange={(e) => setAbiertas(e.target.checked)} /> Solo abiertas
             </label>
           </div>
@@ -43,21 +43,21 @@ export function Alertas() {
           clave={(a) => a.alerta.id_evaluacion}
           vacio="No hay alertas con este filtro."
           columnas={[
-            { titulo: 'Fecha', celda: (a) => <span className="whitespace-nowrap">{fechaHora(a.alerta.fecha)}</span> },
-            { titulo: 'Tipo', celda: (a) => <span className="rounded bg-arena-100 px-1.5 py-0.5 font-mono text-xs">{a.alerta.tipo_riesgo}</span> },
+            { titulo: 'Fecha', celda: (a) => <span className="cifra whitespace-nowrap">{fechaHora(a.alerta.fecha)}</span> },
+            { titulo: 'Tipo', celda: (a) => <span className="inline-block rounded bg-bruma-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-tinta">{a.alerta.tipo_riesgo}</span> },
             {
               titulo: 'Cliente',
               celda: (a) =>
                 a.cliente ? (
-                  <Link to={`/clientes/${a.cliente.id_cliente}`} className="text-manglar-800 hover:underline">
+                  <Link to={`/clientes/${a.cliente.id_cliente}`} className="font-medium text-manglar-700 underline-offset-2 hover:underline">
                     {a.cliente.nombre_razon_social}
                   </Link>
                 ) : (
                   '—'
                 ),
             },
-            { titulo: 'Descripción', celda: (a) => <span className="text-xs">{a.alerta.descripcion}</span> },
-            { titulo: 'Ref.', celda: (a) => <span className="font-mono text-xs">{a.alerta.referencia}</span> },
+            { titulo: 'Descripción', celda: (a) => <span className="text-[0.8125rem]">{a.alerta.descripcion}</span> },
+            { titulo: 'Ref.', celda: (a) => <span className="cifra text-[0.8125rem] text-tenue">{a.alerta.referencia}</span> },
             {
               titulo: 'Estado',
               celda: (a) =>

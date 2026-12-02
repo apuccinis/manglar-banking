@@ -48,11 +48,11 @@ export function Clientes() {
           alClic={(c) => navegar(`/clientes/${c.id_cliente}`)}
           columnas={[
             { titulo: 'Cliente', celda: (c) => <span className="font-medium">{c.nombre_razon_social}</span> },
-            { titulo: 'Documento', celda: (c) => <span className="cifra text-xs">{c.tipo_documento} {c.numero_documento}</span> },
+            { titulo: 'Documento', celda: (c) => <span className="cifra whitespace-nowrap">{c.tipo_documento} {c.numero_documento}</span> },
             { titulo: 'Tipo', celda: (c) => (c.tipo_cliente === 'PJ' ? 'Empresa' : 'Persona') },
             { titulo: 'Ciudad', celda: (c) => c.ciudad },
             { titulo: 'KYC', celda: (c) => <Estado valor={c.estado_kyc} /> },
-            { titulo: 'Vinculado', celda: (c) => fecha(c.fecha_vinculacion) },
+            { titulo: 'Vinculado', celda: (c) => <span className="cifra">{fecha(c.fecha_vinculacion)}</span> },
           ]}
         />
       </Tarjeta>

@@ -70,15 +70,15 @@ export function FichaCliente() {
       </Titulo>
       <div className="mb-6 grid gap-6 lg:grid-cols-3">
         <Tarjeta titulo="KYC / SARLAFT">
-          <dl className="grid grid-cols-2 gap-y-2 text-sm">
-            <dt className="text-manglar-800/60">Estado KYC</dt>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 text-sm">
+            <dt className="text-tenue">Estado KYC</dt>
             <dd><Estado valor={c.estado_kyc} /></dd>
-            <dt className="text-manglar-800/60">Riesgo SARLAFT</dt>
+            <dt className="text-tenue">Riesgo SARLAFT</dt>
             <dd><Estado valor={exp?.nivel_riesgo_sarlaft} /></dd>
-            <dt className="text-manglar-800/60">Expediente</dt>
-            <dd className="truncate font-mono text-xs" title={exp?.url_documentos ?? ''}>{exp?.url_documentos}</dd>
-            <dt className="text-manglar-800/60">Contacto</dt>
-            <dd className="text-xs">{c.email ?? '—'}<br />{c.telefono ?? ''}</dd>
+            <dt className="text-tenue">Expediente</dt>
+            <dd className="min-w-0 truncate font-mono text-[0.75rem] text-tenue" title={exp?.url_documentos ?? ''}>{exp?.url_documentos}</dd>
+            <dt className="text-tenue">Contacto</dt>
+            <dd className="min-w-0 text-[0.8125rem] break-words">{c.email ?? '—'}<br />{c.telefono ?? ''}</dd>
           </dl>
         </Tarjeta>
         <Tarjeta titulo="Evaluaciones de riesgo" className="lg:col-span-2">
@@ -89,8 +89,8 @@ export function FichaCliente() {
             columnas={[
               { titulo: 'Fecha', celda: (e) => fechaHora(e.fecha) },
               { titulo: 'Tipo', celda: (e) => texto(e.tipo_riesgo) },
-              { titulo: 'Puntaje', celda: (e) => e.puntaje ?? '—' },
-              { titulo: 'Detalle', celda: (e) => <span className="text-xs">{e.descripcion ?? (e.alerta ? 'Alerta' : '—')}</span> },
+              { titulo: 'Puntaje', celda: (e) => <span className="cifra font-medium">{e.puntaje ?? '—'}</span> },
+              { titulo: 'Detalle', celda: (e) => <span className="text-[0.8125rem]">{e.descripcion ?? (e.alerta ? 'Alerta' : '—')}</span> },
             ]}
           />
         </Tarjeta>

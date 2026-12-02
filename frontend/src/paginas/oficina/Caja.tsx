@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { api } from '../../api/cliente'
 import type { Extracto, Operacion } from '../../api/tipos'
-import { Aviso, Boton, Campo, Cifra, Entrada, Tarjeta, Titulo } from '../../ui/componentes'
+import { Aviso, Boton, Campo, Cifra, Entrada, Estado, Tarjeta, Titulo } from '../../ui/componentes'
 import { cop, texto } from '../../ui/formato'
 
 export function Caja() {
@@ -50,10 +50,10 @@ export function Caja() {
         <div className="grid max-w-4xl gap-6 md:grid-cols-2">
           <Tarjeta titulo="Cuenta">
             <div className="space-y-1 text-sm">
-              <div className="font-medium">{e.titular.nombre_razon_social}</div>
-              <div className="text-manglar-800/70">{e.titular.tipo_documento} {e.titular.numero_documento}</div>
+              <div className="text-base font-semibold text-tinta">{e.titular.nombre_razon_social}</div>
+              <div className="text-tenue">{e.titular.tipo_documento} {e.titular.numero_documento}</div>
               <div>
-                {texto(e.cuenta.tipo)} <span className="cifra">{e.cuenta.numero_cuenta}</span> · {texto(e.cuenta.estado)}
+                {texto(e.cuenta.tipo)} <span className="cifra">{e.cuenta.numero_cuenta}</span> <span className="ml-2"><Estado valor={e.cuenta.estado} /></span>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
@@ -70,7 +70,7 @@ export function Caja() {
               <Boton variante="secundario" disabled={!valor || op.isPending} onClick={() => op.mutate('retiros')}>Retirar</Boton>
             </div>
             <div className="mt-4">
-              <Aviso error={op.error} exito={op.data && <>Aplicada. Ref. <span className="font-mono">{op.data.referencia}</span>. Saldo: {cop(op.data.saldo_resultante)}.</>} />
+              <Aviso error={op.error} exito={op.data && <>Aplicada. Ref. <span className="cifra font-medium">{op.data.referencia}</span>. Saldo: {cop(op.data.saldo_resultante)}.</>} />
             </div>
           </Tarjeta>
         </div>

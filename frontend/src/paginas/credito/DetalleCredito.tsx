@@ -41,7 +41,7 @@ function Acciones({ d }: { d: Detalle }) {
   if (puede('EVALUAR_CREDITO') && estado === 'SOLICITADO')
     bloques.push(
       <div key="eval">
-        <p className="mb-3 text-sm text-manglar-800/70">Consulta la central de riesgo (simulada), el nivel SARLAFT y las alertas abiertas.</p>
+        <p className="mb-3 text-sm text-tenue">Consulta la central de riesgo (simulada), el nivel SARLAFT y las alertas abiertas.</p>
         <Boton onClick={() => accion.mutate({ ruta: 'evaluacion' })} disabled={accion.isPending}>Evaluar solicitud</Boton>
       </div>,
     )
@@ -82,8 +82,8 @@ function Acciones({ d }: { d: Detalle }) {
   }
   if (bloques.length === 0) return null
   return (
-    <Tarjeta titulo="Acciones">
-      <div className="space-y-5">{bloques}</div>
+    <Tarjeta titulo="Acciones" className="self-start">
+      <div className="space-y-5 [&>*+*]:border-t [&>*+*]:border-bruma-100 [&>*+*]:pt-5">{bloques}</div>
       <div className="mt-4">
         <Aviso error={accion.error} exito={accion.isSuccess && 'Operación registrada.'} />
       </div>
@@ -103,7 +103,8 @@ export function DetalleCredito() {
   return (
     <>
       <Titulo sub={`${d.cliente.nombre_razon_social} · ${d.cliente.tipo_documento} ${d.cliente.numero_documento} · ${d.cliente.ciudad}`}>
-        Crédito #{c.id_credito} · {texto(c.linea)} <Estado valor={c.estado} />
+        <span className="mr-3">Crédito #{c.id_credito}, {texto(c.linea).toLowerCase()}</span>
+        <Estado valor={c.estado} />
       </Titulo>
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Cifra etiqueta="Monto" valor={cop(c.monto)} nota={`${c.plazo_meses} meses · ${porcentaje(c.tasa_ea)} EA`} />
@@ -115,21 +116,21 @@ export function DetalleCredito() {
         <div className="space-y-6">
           <Tarjeta titulo="Evaluación de riesgo crediticio">
             {d.evaluaciones.length === 0 ? (
-              <p className="text-sm text-manglar-800/60">Aún no se ha evaluado.</p>
+              <p className="text-sm text-tenue">Aún no se ha evaluado.</p>
             ) : (
               d.evaluaciones.map((e) => (
-                <div key={e.id_evaluacion} className="text-sm">
-                  <div className="flex items-center gap-3">
-                    <span className="cifra text-2xl">{Number(e.puntaje)}</span>
-                    <span className="text-manglar-800/70">puntaje central · {fechaHora(e.fecha)}</span>
+                <div key={e.id_evaluacion} className="border-b border-bruma-100 pb-4 text-sm last:border-0 last:pb-0 [&+&]:pt-4">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="cifra text-[2.5rem] leading-none font-semibold text-manglar-950">{Number(e.puntaje)}</span>
+                    <span className="text-tenue">puntaje de la central de riesgo, {fechaHora(e.fecha)}</span>
                   </div>
-                  <p className="mt-1">{e.descripcion}</p>
+                  <p className="mt-2 max-w-[72ch]">{e.descripcion}</p>
                 </div>
               ))
             )}
           </Tarjeta>
           <Tarjeta titulo="Tabla de amortización">
-            {d.cuotas.length ? <TablaCuotas cuotas={d.cuotas} /> : <p className="text-sm text-manglar-800/60">Se genera al desembolsar.</p>}
+            {d.cuotas.length ? <TablaCuotas cuotas={d.cuotas} /> : <p className="text-sm text-tenue">Se genera al desembolsar.</p>}
           </Tarjeta>
         </div>
         <Acciones d={d} />

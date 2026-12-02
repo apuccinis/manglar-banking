@@ -25,16 +25,16 @@ type Tablero = {
 // Paleta validada (dataviz/validate_palette.js): entradas y salidas; una sola serie usa el verde de marca.
 const ENTRADAS = '#1baf7a'
 const SALIDAS = '#eb6834'
-const SERIE_UNICA = '#2a8577'
-const TINTA_SECUNDARIA = '#52514e'
-const REJILLA = '#ece6d8'
+const SERIE_UNICA = '#237361'
+const TINTA_SECUNDARIA = '#5b6b65'
+const REJILLA = '#e3e8e5'
 
 const millones = (v: number) => `${(v / 1_000_000).toLocaleString('es-CO', { maximumFractionDigits: 0 })} M`
 
 function Consejo({ active, payload, label, formato }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string; formato: (v: number) => string }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-arena-200 bg-white px-3 py-2 text-xs shadow-sm">
+    <div className="rounded-md border border-bruma-200 bg-white px-3 py-2 text-xs shadow-[0_4px_16px_-6px_rgba(21,33,29,0.18)]">
       <div className="mb-1 font-medium text-tinta">{label}</div>
       {payload.map((p) => (
         <div key={p.name} className="flex items-center gap-2 text-manglar-950">
@@ -94,7 +94,7 @@ export function TableroBI() {
           </ResponsiveContainer>
         </div>
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-manglar-800">Ver como tabla</summary>
+          <summary className="cursor-pointer font-medium text-manglar-700">Ver como tabla</summary>
           <div className="mt-2 max-h-64 overflow-y-auto">
             <Tabla
               filas={t.movimientos_por_dia}
@@ -118,7 +118,7 @@ export function TableroBI() {
                 <CartesianGrid stroke={REJILLA} vertical={false} />
                 <XAxis dataKey="rango" tick={{ fontSize: 11, fill: TINTA_SECUNDARIA }} tickLine={false} axisLine={{ stroke: REJILLA }} />
                 <YAxis tickFormatter={millones} tick={{ fontSize: 11, fill: TINTA_SECUNDARIA }} tickLine={false} axisLine={false} width={56} />
-                <Tooltip content={<Consejo formato={(v) => cop(v.toFixed(2))} />} cursor={{ fill: 'rgba(42,133,119,0.06)' }} />
+                <Tooltip content={<Consejo formato={(v) => cop(v.toFixed(2))} />} cursor={{ fill: 'rgba(35,115,97,0.06)' }} />
                 <Bar dataKey="Saldo" fill={SERIE_UNICA} radius={[4, 4, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
@@ -140,20 +140,20 @@ export function TableroBI() {
                 <CartesianGrid stroke={REJILLA} horizontal={false} />
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: TINTA_SECUNDARIA }} tickLine={false} axisLine={false} />
                 <YAxis type="category" dataKey="ciudad" tick={{ fontSize: 12, fill: TINTA_SECUNDARIA }} tickLine={false} axisLine={false} width={96} />
-                <Tooltip content={<Consejo formato={(v) => String(v)} />} cursor={{ fill: 'rgba(42,133,119,0.06)' }} />
+                <Tooltip content={<Consejo formato={(v) => String(v)} />} cursor={{ fill: 'rgba(35,115,97,0.06)' }} />
                 <Bar dataKey="Clientes" fill={SERIE_UNICA} radius={[0, 4, 4, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-bruma-100 pt-4 text-sm">
             <div>
-              <div className="mb-1 text-xs uppercase tracking-wide text-manglar-800/60">Por tipo</div>
+              <div className="mb-1.5 text-xs font-medium text-tenue">Por tipo</div>
               {Object.entries(t.clientes_por_tipo).map(([k, n]) => (
                 <div key={k}>{k === 'PJ' ? 'Empresas' : 'Personas'}: <span className="cifra">{n}</span></div>
               ))}
             </div>
             <div>
-              <div className="mb-1 text-xs uppercase tracking-wide text-manglar-800/60">Créditos por estado</div>
+              <div className="mb-1.5 text-xs font-medium text-tenue">Créditos por estado</div>
               {Object.entries(t.creditos_por_estado).map(([k, n]) => (
                 <div key={k}>{texto(k)}: <span className="cifra">{n}</span></div>
               ))}

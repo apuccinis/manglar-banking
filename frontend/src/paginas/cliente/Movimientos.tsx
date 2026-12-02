@@ -52,15 +52,15 @@ export function Movimientos() {
           filas={e?.movimientos}
           clave={(t) => t.id_transaccion}
           columnas={[
-            { titulo: 'Fecha', celda: (t) => fechaHora(t.fecha_hora) },
+            { titulo: 'Fecha', celda: (t) => <span className="cifra whitespace-nowrap">{fechaHora(t.fecha_hora)}</span> },
             { titulo: 'Tipo', celda: (t) => texto(t.tipo) },
-            { titulo: 'Canal', celda: (t) => <span className="text-xs">{t.canal}</span> },
-            { titulo: 'Referencia', celda: (t) => <span className="font-mono text-xs text-manglar-800/70">{t.referencia}</span> },
+            { titulo: 'Canal', celda: (t) => <span className="text-xs font-medium text-tenue">{t.canal}</span> },
+            { titulo: 'Referencia', celda: (t) => <span className="cifra text-[0.8125rem] text-tenue">{t.referencia}</span> },
             {
               titulo: 'Valor',
               derecha: true,
               celda: (t) => (
-                <span className={`cifra ${t.sentido === 'DEBITO' ? 'text-red-700' : t.sentido === 'CREDITO' ? 'text-manglar-700' : ''}`}>
+                <span className={`cifra font-medium whitespace-nowrap ${t.sentido === 'DEBITO' ? 'text-red-700' : t.sentido === 'CREDITO' ? 'text-manglar-700' : ''}`}>
                   {t.sentido === 'DEBITO' ? '−' : '+'}
                   {cop(t.valor)}
                 </span>
@@ -69,10 +69,10 @@ export function Movimientos() {
           ]}
         />
         {e && e.total > POR_PAGINA && (
-          <div className="mt-4 flex items-center justify-end gap-2 text-sm">
+          <div className="mt-4 flex items-center justify-end gap-3 border-t border-bruma-100 pt-4 text-sm">
             <Boton variante="secundario" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>Anterior</Boton>
-            <span>
-              {pagina + 1} / {Math.ceil(e.total / POR_PAGINA)}
+            <span className="cifra text-tenue">
+              Página {pagina + 1} de {Math.ceil(e.total / POR_PAGINA)}
             </span>
             <Boton variante="secundario" disabled={(pagina + 1) * POR_PAGINA >= e.total} onClick={() => setPagina((p) => p + 1)}>Siguiente</Boton>
           </div>

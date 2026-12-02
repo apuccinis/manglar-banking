@@ -26,7 +26,7 @@ export function TablaProductos({ p, enlaceCuenta }: { p: Posicion; enlaceCuenta:
             {
               titulo: 'Cuenta',
               celda: (c) => (
-                <Link className="font-medium text-manglar-800 hover:underline" to={enlaceCuenta(c.numero_cuenta)}>
+                <Link className="font-medium text-manglar-700 underline-offset-2 hover:underline" to={enlaceCuenta(c.numero_cuenta)}>
                   {texto(c.tipo)} · <span className="cifra">{c.numero_cuenta}</span>
                 </Link>
               ),
@@ -60,7 +60,7 @@ export function TablaProductos({ p, enlaceCuenta }: { p: Posicion; enlaceCuenta:
               {
                 titulo: 'Crédito',
                 celda: (c) => (
-                  <Link className="text-manglar-800 hover:underline" to={`/creditos/${c.id_credito}`}>
+                  <Link className="font-medium text-manglar-700 underline-offset-2 hover:underline" to={`/creditos/${c.id_credito}`}>
                     #{c.id_credito} · {texto(c.linea)}
                   </Link>
                 ),
@@ -99,9 +99,9 @@ export function MisProductos() {
         <Cargando />
       ) : (
         <>
-          <div className="mb-6 rounded-xl bg-manglar-900 px-6 py-5 text-arena-50">
-            <div className="text-xs uppercase tracking-widest text-manglar-300">Saldo total en cuentas</div>
-            <div className="cifra mt-1 text-3xl">{cop(productos.data.saldo_total_cuentas)}</div>
+          <div className="mb-6 rounded-[10px] bg-manglar-900 px-6 pt-5 pb-6 text-white">
+            <div className="text-sm text-manglar-100/80">Saldo total en cuentas</div>
+            <div className="cifra mt-1.5 text-[2.5rem] leading-none font-semibold">{cop(productos.data.saldo_total_cuentas)}</div>
           </div>
           <TablaProductos p={productos.data} enlaceCuenta={(n) => `/cuentas/${n}`} />
         </>
@@ -110,16 +110,16 @@ export function MisProductos() {
         {!notificaciones.data ? (
           <Cargando />
         ) : notificaciones.data.length === 0 ? (
-          <p className="text-sm text-manglar-800/60">Sin notificaciones.</p>
+          <p className="text-sm text-tenue">Sin notificaciones.</p>
         ) : (
-          <ul className="divide-y divide-arena-100 text-sm">
+          <ul className="-my-2 divide-y divide-bruma-100 text-sm">
             {notificaciones.data.map((n, i) => (
-              <li key={i} className="flex flex-wrap justify-between gap-2 py-2">
+              <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
                 <span>
-                  <span className="mr-2 rounded bg-arena-100 px-1.5 py-0.5 font-mono text-[10px]">{n.canal}</span>
+                  <span className="mr-2 inline-block rounded bg-bruma-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-tenue">{n.canal}</span>
                   {n.mensaje}
                 </span>
-                <span className="text-xs text-manglar-800/60">{fechaHora(n.fecha_hora)}</span>
+                <span className="cifra text-xs text-tenue">{fechaHora(n.fecha_hora)}</span>
               </li>
             ))}
           </ul>

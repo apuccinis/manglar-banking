@@ -29,12 +29,12 @@ export function AbrirCuentaPortal() {
           {OPCIONES.map(([valor, nombre, desc]) => (
             <label
               key={valor}
-              className={`flex cursor-pointer gap-3 rounded-lg border px-4 py-3 ${tipo === valor ? 'border-manglar-600 bg-manglar-50' : 'border-arena-200'}`}
+              className={`flex cursor-pointer gap-3 rounded-md border px-4 py-3.5 transition-colors ${tipo === valor ? 'border-manglar-600 bg-manglar-50' : 'border-bruma-200 hover:border-bruma-400'}`}
             >
-              <input type="radio" name="tipo" className="mt-1" checked={tipo === valor} onChange={() => setTipo(valor)} />
+              <input type="radio" name="tipo" className="mt-0.5" checked={tipo === valor} onChange={() => setTipo(valor)} />
               <span>
                 <span className="block font-medium text-manglar-950">{nombre}</span>
-                <span className="text-sm text-manglar-800/70">{desc}</span>
+                <span className="text-sm text-tenue">{desc}</span>
               </span>
             </label>
           ))}

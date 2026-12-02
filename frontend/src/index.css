@@ -1,25 +1,42 @@
+@import './fuentes.css';
 @import 'tailwindcss';
 
+/*
+  Sistema visual de Manglar.
+  - Una familia: Archivo (texto) y su corte estrecho, Archivo Narrow, para cifras y títulos.
+    Ambas servidas en local desde /fonts (instaladas con fontpool).
+  - Base fría con tinte verde (agua salobre); el verde de manglar se reserva para marca y acciones.
+  - El dinero se lee en Archivo Narrow con cifras tabulares: es el elemento protagonista.
+*/
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Narrow', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace;
 
-  /* Paleta Manglar: verde de manglar, agua, arena */
-  --color-manglar-950: #08241f;
-  --color-manglar-900: #0f3d36;
-  --color-manglar-800: #15524a;
-  --color-manglar-700: #1d6b60;
-  --color-manglar-600: #2a8577;
-  --color-manglar-500: #3fa08f;
-  --color-manglar-300: #7fc8a9;
-  --color-manglar-100: #dcefe6;
-  --color-manglar-50: #f0f7f3;
-  --color-arena-50: #faf7f0;
-  --color-arena-100: #f3ecdc;
-  --color-arena-200: #e9dcc0;
-  --color-arena-400: #c9ad78;
-  --color-tinta: #1b2420;
+  /* Verde de manglar: marca y acciones */
+  --color-manglar-950: #0b2420;
+  --color-manglar-900: #113630;
+  --color-manglar-800: #17493f;
+  --color-manglar-700: #1c5e50;
+  --color-manglar-600: #237361;
+  --color-manglar-500: #2f8a74;
+  --color-manglar-300: #8cc5b2;
+  --color-manglar-100: #dcede6;
+  --color-manglar-50: #eff6f3;
+
+  /* Bruma: neutros fríos para fondos, filas y bordes */
+  --color-bruma-50: #f4f6f5;
+  --color-bruma-100: #eaeeec;
+  --color-bruma-200: #d8dfdb;
+  --color-bruma-300: #c2cbc6;
+  --color-bruma-400: #9aa7a1;
+
+  /* Agua: foco e información */
+  --color-agua-600: #2f7393;
+  --color-agua-100: #dcebf2;
+
+  --color-tinta: #15211d;
+  --color-tenue: #5b6b65;
 }
 
 html,
@@ -29,14 +46,61 @@ body,
 }
 
 body {
-  background: var(--color-arena-50);
+  background: var(--color-bruma-50);
   color: var(--color-tinta);
   font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'lnum';
 }
 
-.cifra {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+/*
+  Cifras, números de cuenta y referencias: estrechas y tabulares, alineadas en columna.
+  Va en una capa para que una clase de tamaño (text-xs, text-[2.5rem]) siempre gane.
+  El corte estrecho se ve más pequeño a igual cuerpo; 1.07em lo iguala con el texto vecino.
+*/
+@layer components {
+  .cifra {
+    font-family: var(--font-display);
+    font-size: 1.07em;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum', 'lnum';
+    letter-spacing: 0;
+  }
+}
+
+/* Foco visible para teclado en todo control interactivo. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-agua-600);
+  outline-offset: 2px;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-manglar-700);
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Desplegables con la misma flecha en todos los navegadores. */
+select.selector {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b6b65' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 1rem;
+}
+
+::selection {
+  background: var(--color-manglar-100);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

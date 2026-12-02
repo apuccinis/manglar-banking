@@ -38,7 +38,7 @@ export function CarteraCobranza() {
               clave={(m) => m.credito.id_credito}
               vacio="No hay créditos en mora."
               columnas={[
-                { titulo: 'Crédito', celda: (m) => <Link className="text-manglar-800 hover:underline" to={`/creditos/${m.credito.id_credito}`}>#{m.credito.id_credito} · {texto(m.credito.linea)}</Link> },
+                { titulo: 'Crédito', celda: (m) => <Link className="font-medium text-manglar-700 underline-offset-2 hover:underline" to={`/creditos/${m.credito.id_credito}`}>#{m.credito.id_credito} · {texto(m.credito.linea)}</Link> },
                 { titulo: 'Cliente', celda: (m) => m.cliente.nombre_razon_social },
                 { titulo: 'Días de mora', celda: (m) => `${m.credito.dias_mora} (${m.credito.rango_mora})`, derecha: true },
                 { titulo: 'Cuotas vencidas', celda: (m) => m.cuotas_vencidas, derecha: true },
@@ -73,7 +73,7 @@ export function Reportes() {
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {REPORTES.map(([tipo, nombre, desc]) => (
           <Tarjeta key={tipo} titulo={nombre}>
-            <p className="mb-4 text-sm text-manglar-800/70">{desc}</p>
+            <p className="mb-4 text-sm text-tenue">{desc}</p>
             <Boton onClick={() => generar.mutate(tipo)} disabled={generar.isPending}>Generar CSV</Boton>
           </Tarjeta>
         ))}
@@ -85,7 +85,7 @@ export function Reportes() {
           clave={(a) => a.archivo}
           vacio="Aún no se han generado informes."
           columnas={[
-            { titulo: 'Archivo', celda: (a) => <span className="font-mono text-xs">{a.archivo}</span> },
+            { titulo: 'Archivo', celda: (a) => <span className="font-mono text-[0.75rem]">{a.archivo}</span> },
             { titulo: 'Tamaño', celda: (a) => `${(a.bytes / 1024).toFixed(1)} KB`, derecha: true },
             { titulo: 'Generado', celda: (a) => fechaHora(a.modificado) },
           ]}
@@ -137,7 +137,7 @@ export function Usuarios() {
           filas={lista.data}
           clave={(u) => u.id_usuario}
           columnas={[
-            { titulo: 'Usuario', celda: (u) => <span className="font-mono text-xs">{u.username}</span> },
+            { titulo: 'Usuario', celda: (u) => <span className="text-[0.8125rem] text-tenue">{u.username}</span> },
             { titulo: 'Nombre', celda: (u) => u.nombre },
             {
               titulo: 'Rol',
@@ -201,19 +201,19 @@ export function Plataforma() {
       )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Tarjeta titulo="Canales digitales (UC-020)">
-          <p className="mb-3 text-sm text-manglar-800/70">Un canal deshabilitado rechaza las operaciones que llegan por él.</p>
+          <p className="mb-3 text-sm text-tenue">Un canal deshabilitado rechaza las operaciones que llegan por él.</p>
           <Tabla
             filas={canales.data}
             clave={(c) => c.codigo}
             columnas={[
-              { titulo: 'Canal', celda: (c) => <span><span className="font-mono text-xs">{c.codigo}</span> · {c.nombre}</span> },
+              { titulo: 'Canal', celda: (c) => <span><span className="font-medium">{c.nombre}</span> <span className="text-xs font-medium text-tenue">{c.codigo}</span></span> },
               { titulo: 'Estado', celda: (c) => <Estado valor={c.habilitado ? 'ACTIVA' : 'INACTIVA'} /> },
               { titulo: '', celda: (c) => <Boton variante="secundario" className="px-2 py-1 text-xs" onClick={() => canal.mutate(c)}>{c.habilitado ? 'Deshabilitar' : 'Habilitar'}</Boton> },
             ]}
           />
         </Tarjeta>
         <Tarjeta titulo="Respaldo y recuperación (UC-017)">
-          <div className="mb-4 flex items-end gap-2">
+          <div className="mb-4 flex flex-wrap items-end gap-2">
             <Campo etiqueta="Etiqueta"><Entrada value={etiqueta} onChange={(ev) => setEtiqueta(ev.target.value)} placeholder="antes-demo" maxLength={30} /></Campo>
             <Boton onClick={() => respaldar.mutate()} disabled={respaldar.isPending}>Crear respaldo</Boton>
           </div>
@@ -223,16 +223,16 @@ export function Plataforma() {
             clave={(r) => r.nombre}
             vacio="Sin respaldos."
             columnas={[
-              { titulo: 'Respaldo', celda: (r) => <span className="font-mono text-xs">{r.nombre}</span> },
+              { titulo: 'Respaldo', celda: (r) => <span className="font-mono text-[0.75rem]">{r.nombre}</span> },
               { titulo: 'Tamaño', celda: (r) => `${(r.bytes / 1048576).toFixed(1)} MB`, derecha: true },
               { titulo: '', celda: (r) => <Boton variante="fantasma" className="px-2 py-1 text-xs" onClick={() => restaurar.mutate(r.nombre)} disabled={restaurar.isPending}>Restaurar</Boton> },
             ]}
           />
         </Tarjeta>
         <Tarjeta titulo="Cierre diario (batch)">
-          <p className="mb-3 text-sm text-manglar-800/70">Causa intereses de ahorro, liquida CDT vencidos y recalcula la mora. También: <code className="text-xs">python -m app.infraestructura.cierre_diario</code></p>
+          <p className="mb-3 text-sm text-tenue">Causa intereses de ahorro, liquida CDT vencidos y recalcula la mora. También: <code className="rounded bg-bruma-100 px-1 py-0.5 font-mono text-[0.75rem] text-tinta">python -m app.infraestructura.cierre_diario</code></p>
           <Boton onClick={() => cierre.mutate()} disabled={cierre.isPending}>{cierre.isPending ? 'Ejecutando…' : 'Ejecutar cierre de hoy'}</Boton>
-          {cierre.data && <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-arena-50 p-3 font-mono text-xs">{cierre.data.resumen}</pre>}
+          {cierre.data && <pre className="mt-4 whitespace-pre-wrap rounded-md border border-bruma-200 bg-bruma-50 p-3 font-mono text-[0.75rem] leading-relaxed">{cierre.data.resumen}</pre>}
         </Tarjeta>
         <Tarjeta titulo="Del prototipo al caso real">
           <Tabla
@@ -249,10 +249,10 @@ export function Plataforma() {
           <Tarjeta titulo="Bus de eventos (simula Amazon MSK)" className="lg:col-span-2">
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               {Object.entries(e.bus_eventos).map(([ev, consumidores]) => (
-                <div key={ev}><span className="font-mono text-xs">{ev === '*' ? 'todos los eventos' : ev}</span> → {consumidores.join(', ')}</div>
+                <div key={ev} className="rounded-md bg-bruma-50 px-3 py-2"><div className="font-mono text-[0.75rem] text-manglar-800">{ev === '*' ? 'todos los eventos' : ev}</div><div className="mt-0.5 text-[0.8125rem] text-tenue">{consumidores.join(', ')}</div></div>
               ))}
             </div>
-            <div className="mt-4 text-xs text-manglar-800/60">
+            <div className="mt-4 text-xs text-tenue">
               Filas por tabla: {Object.entries(e.base_datos.filas_por_tabla).map(([t, n]) => `${t} ${n}`).join(' · ')}
             </div>
           </Tarjeta>

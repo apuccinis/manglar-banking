@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, conParametros } from '../../api/cliente'
-import { Aviso, Campo, Entrada, Tabla, Tarjeta, Titulo } from '../../ui/componentes'
+import { Aviso, Campo, Entrada, Icono, Tabla, Tarjeta, Titulo } from '../../ui/componentes'
 import { cop, fecha } from '../../ui/formato'
 
 type Asiento = { id_asiento: number; id_transaccion: number; cuenta_puc: string; nombre_cuenta: string; debito: string; credito: string; fecha_contable: string }
@@ -23,9 +23,9 @@ export function Contabilidad() {
   return (
     <>
       <Titulo sub="Partida doble: toda transacción genera asientos con Σ débitos = Σ créditos. Plan de cuentas tipo CUIF, ilustrativo.">Contabilidad</Titulo>
-      <div className="mb-4 inline-flex rounded-lg border border-arena-200 bg-white p-1 text-sm">
+      <div className="mb-6 flex gap-6 border-b border-bruma-200 text-sm" role="tablist">
         {(['balance', 'libro'] as const).map((v) => (
-          <button key={v} onClick={() => setVista(v)} className={`rounded-md px-3 py-1.5 ${vista === v ? 'bg-manglar-800 text-white' : 'text-manglar-900'}`}>
+          <button key={v} role="tab" aria-selected={vista === v} onClick={() => setVista(v)} className={`-mb-px border-b-2 pb-2.5 transition-colors ${vista === v ? 'border-manglar-600 font-medium text-manglar-950' : 'border-transparent text-tenue hover:border-bruma-300 hover:text-tinta'}`}>
             {v === 'balance' ? 'Balance de prueba' : 'Libro diario'}
           </button>
         ))}
@@ -41,8 +41,9 @@ export function Contabilidad() {
         >
           <Aviso error={balance.error} />
           {b && (
-            <div className={`mb-4 rounded-lg px-4 py-2 text-sm ${b.cuadra ? 'bg-manglar-50 text-manglar-900' : 'bg-red-50 text-red-800'}`}>
-              {b.cuadra ? '✓ El balance cuadra: débitos = créditos y saldos deudores = saldos acreedores.' : '✗ El balance no cuadra.'}
+            <div className={`mb-5 flex items-center gap-2.5 rounded-md px-4 py-2.5 text-sm ${b.cuadra ? 'bg-manglar-50 text-manglar-950' : 'bg-red-50 text-red-900'}`}>
+              <Icono tipo={b.cuadra ? 'ok' : 'error'} className="mt-0" />
+              {b.cuadra ? 'El balance cuadra: débitos = créditos y saldos deudores = saldos acreedores.' : 'El balance no cuadra.'}
             </div>
           )}
           <Tabla
@@ -58,7 +59,7 @@ export function Contabilidad() {
             ]}
           />
           {b && (
-            <div className="-mx-5 mt-1 grid grid-cols-[1fr_repeat(4,minmax(0,9rem))] gap-0 border-t-2 border-manglar-800 px-5 pt-2 text-right text-sm font-semibold">
+            <div className="-mx-5 mt-1 grid grid-cols-[1fr_repeat(4,minmax(0,9rem))] gap-0 border-t-2 border-manglar-800 px-5 pt-3 text-right text-sm font-semibold">
               <span className="text-left">Totales</span>
               {[b.total_debitos, b.total_creditos, b.total_saldo_deudor, b.total_saldo_acreedor].map((v, i) => (
                 <span key={i} className="cifra">{cop(v)}</span>
@@ -86,9 +87,9 @@ export function Contabilidad() {
             clave={(a) => a.id_asiento}
             columnas={[
               { titulo: 'Fecha', celda: (a) => fecha(a.fecha_contable) },
-              { titulo: 'Asiento', celda: (a) => <span className="cifra text-xs">{a.id_asiento}</span> },
-              { titulo: 'Transacción', celda: (a) => <span className="cifra text-xs">{a.id_transaccion}</span> },
-              { titulo: 'Cuenta', celda: (a) => <span><span className="cifra">{a.cuenta_puc}</span> <span className="text-xs text-manglar-800/70">{a.nombre_cuenta}</span></span> },
+              { titulo: 'Asiento', celda: (a) => <span className="cifra text-tenue">{a.id_asiento}</span> },
+              { titulo: 'Transacción', celda: (a) => <span className="cifra text-tenue">{a.id_transaccion}</span> },
+              { titulo: 'Cuenta', celda: (a) => <span><span className="cifra">{a.cuenta_puc}</span> <span className="text-[0.8125rem] text-tenue">{a.nombre_cuenta}</span></span> },
               { titulo: 'Débito', celda: (a) => cifra(a.debito), derecha: true },
               { titulo: 'Crédito', celda: (a) => cifra(a.credito), derecha: true },
             ]}
