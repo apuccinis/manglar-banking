@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { alExpirarSesion, api, fijarToken } from '../api/cliente'
 
@@ -37,28 +38,33 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     return s
   })
 
+  // La caché de consultas es por usuario: se vacía al entrar y al salir para que un usuario nunca vea datos del anterior.
+  const consultas = useQueryClient()
+
   const salir = useCallback(() => {
     fijarToken(null)
+    consultas.clear()
     setSesion(null)
     try {
       sessionStorage.removeItem(CLAVE)
     } catch {
       /* almacenamiento no disponible */
     }
-  }, [])
+  }, [consultas])
 
   useEffect(() => alExpirarSesion(salir), [salir])
 
   const iniciar = useCallback(async (username: string, contrasena: string) => {
     const s = await api.post<Sesion>('/api/v1/auth/login', { username, contrasena })
     fijarToken(s.token)
+    consultas.clear()
     setSesion(s)
     try {
       sessionStorage.setItem(CLAVE, JSON.stringify(s))
     } catch {
       /* almacenamiento no disponible */
     }
-  }, [])
+  }, [consultas])
 
   const valor = useMemo<ContextoSesion>(
     () => ({ sesion, iniciar, salir, puede: (p) => !!sesion?.permisos.includes(p) }),

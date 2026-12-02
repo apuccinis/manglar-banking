@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useSesion } from './auth/sesion'
 import { Marco } from './layout/Marco'
 import { ConstituirCDT } from './paginas/cliente/ConstituirCDT'
@@ -20,35 +21,47 @@ import { Clientes } from './paginas/oficina/Clientes'
 import { FichaCliente } from './paginas/oficina/FichaCliente'
 import { VincularCliente } from './paginas/oficina/VincularCliente'
 
+/** Si el rol no tiene el permiso de la pantalla, vuelve a Inicio. El backend igual rechaza la petición (403). */
+function ConPermiso({ permiso, children }: { permiso: string; children: ReactNode }) {
+  const { puede } = useSesion()
+  return puede(permiso) ? children : <Navigate to="/" replace />
+}
+
+const p = (permiso: string, elemento: ReactNode) => <ConPermiso permiso={permiso}>{elemento}</ConPermiso>
+
 export function Aplicacion() {
   const { sesion } = useSesion()
-  if (!sesion) return <Login />
+  const { pathname } = useLocation()
+  if (!sesion) {
+    // Al cerrar sesión (o expirar) se vuelve a la raíz: el siguiente usuario siempre entra por Inicio.
+    return pathname === '/' ? <Login /> : <Navigate to="/" replace />
+  }
 
   return (
     <Routes>
       <Route element={<Marco />}>
         <Route index element={<Inicio />} />
-        <Route path="mis-productos" element={<MisProductos />} />
-        <Route path="transferencias" element={<Transferir />} />
-        <Route path="pagos" element={<PagarPSE />} />
+        <Route path="mis-productos" element={p('VER_PRODUCTOS_PROPIOS', <MisProductos />)} />
+        <Route path="transferencias" element={p('OPERAR_CANAL_DIGITAL', <Transferir />)} />
+        <Route path="pagos" element={p('OPERAR_CANAL_DIGITAL', <PagarPSE />)} />
         <Route path="cuentas/:numero" element={<Movimientos />} />
-        <Route path="clientes" element={<Clientes />} />
-        <Route path="clientes/nuevo" element={<VincularCliente />} />
+        <Route path="clientes" element={p('VER_CLIENTES', <Clientes />)} />
+        <Route path="clientes/nuevo" element={p('GESTIONAR_CLIENTES', <VincularCliente />)} />
         <Route path="clientes/:id" element={<FichaCliente />} />
-        <Route path="caja" element={<Caja />} />
-        <Route path="cdt" element={<ConstituirCDT />} />
-        <Route path="credito/solicitar" element={<SolicitarCredito />} />
-        <Route path="simulador" element={<SolicitarCredito />} />
-        <Route path="creditos" element={<BandejaCreditos />} />
+        <Route path="caja" element={p('OPERAR_CAJA', <Caja />)} />
+        <Route path="cdt" element={p('ABRIR_PRODUCTOS', <ConstituirCDT />)} />
+        <Route path="credito/solicitar" element={p('SOLICITAR_CREDITO', <SolicitarCredito />)} />
+        <Route path="simulador" element={p('GESTIONAR_CLIENTES', <SolicitarCredito />)} />
+        <Route path="creditos" element={p('EVALUAR_CREDITO', <BandejaCreditos />)} />
         <Route path="creditos/:id" element={<DetalleCredito />} />
-        <Route path="tablero" element={<TableroBI />} />
-        <Route path="contabilidad" element={<Contabilidad />} />
-        <Route path="alertas" element={<Alertas />} />
-        <Route path="auditoria" element={<Auditoria />} />
-        <Route path="cartera" element={<CarteraCobranza />} />
-        <Route path="reportes" element={<Reportes />} />
-        <Route path="usuarios" element={<Usuarios />} />
-        <Route path="plataforma" element={<Plataforma />} />
+        <Route path="tablero" element={p('VER_BI', <TableroBI />)} />
+        <Route path="contabilidad" element={p('VER_CONTABILIDAD', <Contabilidad />)} />
+        <Route path="alertas" element={p('GESTIONAR_RIESGOS', <Alertas />)} />
+        <Route path="auditoria" element={p('VER_AUDITORIA', <Auditoria />)} />
+        <Route path="cartera" element={p('GESTIONAR_CARTERA', <CarteraCobranza />)} />
+        <Route path="reportes" element={p('GENERAR_REPORTES', <Reportes />)} />
+        <Route path="usuarios" element={p('GESTIONAR_USUARIOS', <Usuarios />)} />
+        <Route path="plataforma" element={p('ADMINISTRAR_INFRAESTRUCTURA', <Plataforma />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
