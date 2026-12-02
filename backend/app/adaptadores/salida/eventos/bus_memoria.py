@@ -33,3 +33,7 @@ class BusEnMemoria:
                     manejador(evento)
                 except Exception:
                     log.exception("El consumidor %s falló procesando %s", consumidor, evento.nombre)
+
+    def resumen(self) -> dict[str, list[str]]:
+        """Topics y consumidores suscritos (para el estado de la plataforma)."""
+        return {evento: [c for c, _ in subs] for evento, subs in self._suscriptores.items() if subs}

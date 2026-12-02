@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.db
+*.db-*
+salidas/
+respaldos/
+.pytest_cache/
+.ruff_cache/

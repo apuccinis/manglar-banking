@@ -1,0 +1,26 @@
+# Manglar en contenedores: `docker compose up --build` y abrir http://localhost:8080
+services:
+  backend:
+    build: ./backend
+    environment:
+      JWT_SECRETO: "cambiar-este-secreto-solo-para-demo"
+      CORS_ORIGENES: '["http://localhost:8080"]'
+    volumes:
+      - datos:/datos
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 6
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  datos:

@@ -13,6 +13,7 @@ from app.adaptadores.entrada.api_rest.routers import (
     clientes,
     colocacion,
     control,
+    gobierno,
     operaciones,
     sistema,
 )
@@ -40,6 +41,11 @@ ROUTERS = [
     control.riesgos,
     control.auditoria,
     control.bi,
+    gobierno.cartera,
+    gobierno.reportes,
+    gobierno.usuarios,
+    gobierno.plataforma,
+    gobierno.canales,
     operaciones.notificaciones,
 ]
 

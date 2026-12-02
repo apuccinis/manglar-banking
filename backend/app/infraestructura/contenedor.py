@@ -12,14 +12,19 @@ from app.adaptadores.salida.listas_restrictivas.archivo_json import ListasRestri
 from app.adaptadores.salida.notificaciones.bandeja_bd import NotificadorBandeja
 from app.adaptadores.salida.pagos.pasarela_simulada import PasarelaPagosSimulada
 from app.adaptadores.salida.persistencia.uow import UnidadDeTrabajoSQL
+from app.adaptadores.salida.plataforma.monitor import MonitorPlataformaLocal
 from app.adaptadores.salida.plataforma.reloj import RelojSistema
+from app.adaptadores.salida.plataforma.respaldos_sqlite import RespaldosSQLite
+from app.adaptadores.salida.reportes.csv_archivos import GeneradorReportesCSV
 from app.casos_uso.bi.data_lake import RegistrarEventoEnDataLake
 from app.casos_uso.bi.tablero import ConsultarTablero, ExportarDataLake, ListarDataLake
+from app.casos_uso.canales.administrar import AdministrarCanales
 from app.casos_uso.canales.notificaciones import ConsultarNotificaciones, NotificarCliente
 from app.casos_uso.captacion.cdt import ConstituirCDT, VencerCDTs
 from app.casos_uso.captacion.cuentas import AbrirCuenta, ConsultarMovimientos, ConsultarProductos
 from app.casos_uso.clientes.administrar import ActualizarCliente, BuscarClientes, ConsultarCliente
 from app.casos_uso.clientes.vincular import VincularCliente
+from app.casos_uso.colocacion.cartera import ConsultarCartera, GestionarCobranza
 from app.casos_uso.colocacion.creditos import (
     ConsultarCredito,
     DecidirCredito,
@@ -31,6 +36,13 @@ from app.casos_uso.colocacion.creditos import (
     SolicitarCredito,
 )
 from app.casos_uso.finanzas.contabilidad import ConsultarBalancePrueba, ConsultarLibroDiario
+from app.casos_uso.gobierno.administracion import (
+    AdministrarUsuarios,
+    ConsultarEstadoPlataforma,
+    GenerarReporteRegulatorio,
+    GestionarRespaldos,
+    ListarReportes,
+)
 from app.casos_uso.gobierno.auditoria import ConsultarAuditoria, VerificarCadenaAuditoria
 from app.casos_uso.gobierno.autenticacion import IniciarSesion
 from app.casos_uso.operaciones.cierre_diario import ActualizarMora, CausarInteresesAhorro, EjecutarCierreDiario
@@ -64,6 +76,17 @@ class Contenedor:
         self.notificador = NotificadorBandeja(self.sesiones)
         self.data_lake = DataLakeArchivos(config.dir_salidas / "data_lake")
         self.bus = BusEnMemoria()
+        self.reportes = GeneradorReportesCSV(config.dir_salidas / "reportes")
+        self.respaldos = RespaldosSQLite(self.motor, config.dir_respaldos, config.dir_salidas / "auditoria")
+        self.monitor = MonitorPlataformaLocal(
+            self.motor,
+            {
+                "data_lake": config.dir_salidas / "data_lake",
+                "reportes": config.dir_salidas / "reportes",
+                "respaldos": config.dir_respaldos,
+            },
+            self.bus.resumen,
+        )
         registrar_consumidores(self.bus, self)
 
     # --- puertos de salida ---
@@ -183,6 +206,32 @@ class Contenedor:
 
     def listar_data_lake(self) -> ListarDataLake:
         return ListarDataLake(self.data_lake)
+
+    # Cartera y cobranza (UC-011)
+    def consultar_cartera(self) -> ConsultarCartera:
+        return ConsultarCartera(self.uow())
+
+    def gestionar_cobranza(self) -> GestionarCobranza:
+        return GestionarCobranza(self.uow(), self.notificador, self.reloj)
+
+    # Gobierno y seguridad (UC-014 a UC-017) y canales (UC-020)
+    def generar_reporte(self) -> GenerarReporteRegulatorio:
+        return GenerarReporteRegulatorio(self.uow(), self.reportes, self.reloj)
+
+    def listar_reportes(self) -> ListarReportes:
+        return ListarReportes(self.reportes)
+
+    def administrar_usuarios(self) -> AdministrarUsuarios:
+        return AdministrarUsuarios(self.uow(), self.hasher, self.reloj)
+
+    def consultar_estado_plataforma(self) -> ConsultarEstadoPlataforma:
+        return ConsultarEstadoPlataforma(self.monitor)
+
+    def gestionar_respaldos(self) -> GestionarRespaldos:
+        return GestionarRespaldos(self.uow(), self.respaldos, self.reloj)
+
+    def administrar_canales(self) -> AdministrarCanales:
+        return AdministrarCanales(self.uow(), self.reloj)
 
     # Riesgos (UC-013), canales y BI: consumidores de eventos
     def monitorear_transaccion(self) -> MonitorearTransaccion:

@@ -65,3 +65,12 @@ tablas, columnas y tipos. Estas son las extensiones, todas opcionales (nullable)
 19. **Quién desembolsa.** El enunciado asigna UC-008/UC-009 a "Operaciones"; en el prototipo lo hacen el analista y el
     gerente (permiso `DESEMBOLSAR_CREDITO`), y el pago de cuotas lo hace el cliente por canal digital o el cajero.
 20. **Comité de crédito.** Se representa con el rol DIRECTOR_FINANCIERO (atribución sin tope).
+21. **Restauración de respaldos.** Restaurar reemplaza la base (incluida la cadena de auditoría) por la del respaldo.
+    Para no perder evidencia, el adaptador exporta antes la cadena vigente completa a `salidas/auditoria/` y la
+    restauración se registra como un nuevo eslabón. En el caso real la auditoría se replicaría además a un almacén
+    inmutable (CloudWatch Logs / SIEM, S3 con Object Lock).
+22. **Reportes regulatorios.** Formatos CSV simplificados e ilustrativos (`;` como separador); no son los formatos
+    oficiales de la Superfinanciera ni de la DIAN.
+23. **Docker.** `docker-compose.yml` levanta el backend (migraciones + seed + uvicorn) y el frontend servido por nginx,
+    que hace de proxy hacia la API. No se probó en la máquina de desarrollo (sin Docker instalado); la CI de GitHub
+    Actions corre lint, import-linter, tests, migraciones + seed y el build del frontend.

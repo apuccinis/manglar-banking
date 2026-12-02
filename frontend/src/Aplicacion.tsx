@@ -12,6 +12,7 @@ import { TableroBI } from './paginas/control/Tablero'
 import { BandejaCreditos } from './paginas/credito/BandejaCreditos'
 import { DetalleCredito } from './paginas/credito/DetalleCredito'
 import { SolicitarCredito } from './paginas/credito/SolicitarCredito'
+import { CarteraCobranza, Plataforma, Reportes, Usuarios } from './paginas/gobierno/Gobierno'
 import { Inicio } from './paginas/Inicio'
 import { Login } from './paginas/Login'
 import { Caja } from './paginas/oficina/Caja'
@@ -44,6 +45,10 @@ export function Aplicacion() {
         <Route path="contabilidad" element={<Contabilidad />} />
         <Route path="alertas" element={<Alertas />} />
         <Route path="auditoria" element={<Auditoria />} />
+        <Route path="cartera" element={<CarteraCobranza />} />
+        <Route path="reportes" element={<Reportes />} />
+        <Route path="usuarios" element={<Usuarios />} />
+        <Route path="plataforma" element={<Plataforma />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
