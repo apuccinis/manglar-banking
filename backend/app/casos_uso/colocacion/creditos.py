@@ -7,7 +7,7 @@ from decimal import Decimal
 from app.casos_uso.clientes.administrar import obtener_cliente
 from app.casos_uso.comun import Auditor, cuenta_por_numero, exigir_canal, registrar_movimiento
 from app.casos_uso.puertos.salida import CentralRiesgo, PublicadorEventos, Reloj, UnidadDeTrabajo
-from app.entidades.clientes import Cliente, EvaluacionRiesgo, NivelSarlaft, TipoRiesgo
+from app.entidades.clientes import Cliente, EstadoAlerta, EvaluacionRiesgo, NivelSarlaft, TipoRiesgo
 from app.entidades.colocacion import (
     Credito,
     CuotaAmortizacion,
@@ -145,6 +145,7 @@ class EvaluarCredito:
                     descripcion=f"Recomendación: {rec.value}. Puntaje central {puntaje}, SARLAFT {nivel.value}, "
                     f"{alertas} alertas AML/fraude abiertas.",
                     referencia=referencia_credito(id_credito),
+                    estado_alerta=EstadoAlerta.ABIERTA if rec == Recomendacion.RECHAZAR else None,
                 )
             )
             uow.creditos.actualizar(credito)

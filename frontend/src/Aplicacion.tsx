@@ -5,6 +5,10 @@ import { ConstituirCDT } from './paginas/cliente/ConstituirCDT'
 import { MisProductos } from './paginas/cliente/MisProductos'
 import { Movimientos } from './paginas/cliente/Movimientos'
 import { PagarPSE, Transferir } from './paginas/cliente/Transferir'
+import { Alertas } from './paginas/control/Alertas'
+import { Auditoria } from './paginas/control/Auditoria'
+import { Contabilidad } from './paginas/control/Contabilidad'
+import { TableroBI } from './paginas/control/Tablero'
 import { BandejaCreditos } from './paginas/credito/BandejaCreditos'
 import { DetalleCredito } from './paginas/credito/DetalleCredito'
 import { SolicitarCredito } from './paginas/credito/SolicitarCredito'
@@ -36,6 +40,10 @@ export function Aplicacion() {
         <Route path="simulador" element={<SolicitarCredito />} />
         <Route path="creditos" element={<BandejaCreditos />} />
         <Route path="creditos/:id" element={<DetalleCredito />} />
+        <Route path="tablero" element={<TableroBI />} />
+        <Route path="contabilidad" element={<Contabilidad />} />
+        <Route path="alertas" element={<Alertas />} />
+        <Route path="auditoria" element={<Auditoria />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

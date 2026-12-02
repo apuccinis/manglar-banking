@@ -240,3 +240,11 @@ def test_cadena_con_registro_borrado_se_detecta():
     cadena = _cadena(5)
     del cadena[1]
     assert verificar_cadena(cadena).id_primer_alterado == 3
+
+
+def test_balance_de_prueba_ubica_saldos_segun_naturaleza():
+    from app.casos_uso.finanzas.contabilidad import construir_balance
+
+    b = construir_balance(HOY, [("110505", Dinero.de(500), Dinero.de(200)), ("211005", Dinero.de(200), Dinero.de(500))])
+    assert b.cuadra
+    assert b.filas[0].saldo_deudor == Dinero.de(300) and b.filas[1].saldo_acreedor == Dinero.de(300)

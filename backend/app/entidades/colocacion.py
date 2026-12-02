@@ -255,3 +255,22 @@ def verificar_atribucion(rol: Rol, monto: Dinero) -> None:
             f"{_NOMBRE_ROL[rol.value].capitalize()} aprueba hasta {cop(maximo)}; este crédito de {cop(monto)} "
             f"requiere aprobación de {_NOMBRE_ROL.get(siguiente or '', 'una instancia superior')}."
         )
+
+
+@dataclass(frozen=True)
+class FilaCartera:
+    rango: str
+    creditos: int
+    saldo_capital: Dinero
+
+
+def cartera_por_rangos(creditos: list[Credito]) -> list[FilaCartera]:
+    """UC-011: cartera vigente agrupada por rangos de mora (al día, 1-30, 31-60, 61-90, > 90)."""
+    rangos = ["Al día"] + [r[0] for r in parametros.RANGOS_MORA]
+    conteo = {r: [0, Dinero.cero()] for r in rangos}
+    for c in creditos:
+        if c.estado in ESTADOS_VIGENTES:
+            fila = conteo[rango_mora(c.dias_mora)]
+            fila[0] += 1
+            fila[1] = fila[1] + c.saldo_capital
+    return [FilaCartera(r, int(n), s) for r, (n, s) in conteo.items()]

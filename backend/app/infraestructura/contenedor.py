@@ -14,6 +14,7 @@ from app.adaptadores.salida.pagos.pasarela_simulada import PasarelaPagosSimulada
 from app.adaptadores.salida.persistencia.uow import UnidadDeTrabajoSQL
 from app.adaptadores.salida.plataforma.reloj import RelojSistema
 from app.casos_uso.bi.data_lake import RegistrarEventoEnDataLake
+from app.casos_uso.bi.tablero import ConsultarTablero, ExportarDataLake, ListarDataLake
 from app.casos_uso.canales.notificaciones import ConsultarNotificaciones, NotificarCliente
 from app.casos_uso.captacion.cdt import ConstituirCDT, VencerCDTs
 from app.casos_uso.captacion.cuentas import AbrirCuenta, ConsultarMovimientos, ConsultarProductos
@@ -29,6 +30,8 @@ from app.casos_uso.colocacion.creditos import (
     SimularCredito,
     SolicitarCredito,
 )
+from app.casos_uso.finanzas.contabilidad import ConsultarBalancePrueba, ConsultarLibroDiario
+from app.casos_uso.gobierno.auditoria import ConsultarAuditoria, VerificarCadenaAuditoria
 from app.casos_uso.gobierno.autenticacion import IniciarSesion
 from app.casos_uso.operaciones.cierre_diario import ActualizarMora, CausarInteresesAhorro, EjecutarCierreDiario
 from app.casos_uso.operaciones.pagos import (
@@ -39,6 +42,7 @@ from app.casos_uso.operaciones.pagos import (
     TransferirEntreCuentas,
 )
 from app.casos_uso.puertos.salida import Reloj
+from app.casos_uso.riesgos.alertas import AtenderAlerta, ListarAlertas
 from app.casos_uso.riesgos.monitoreo import MonitorearTransaccion
 from app.infraestructura.config import Configuracion
 from app.infraestructura.db import crear_fabrica_sesiones, crear_motor
@@ -148,6 +152,37 @@ class Contenedor:
             VencerCDTs(self.uow(), self.reloj, self.bus),
             ActualizarMora(self.uow(), self.reloj),
         )
+
+    # Gestión financiera (UC-012)
+    def consultar_libro_diario(self) -> ConsultarLibroDiario:
+        return ConsultarLibroDiario(self.uow())
+
+    def consultar_balance_prueba(self) -> ConsultarBalancePrueba:
+        return ConsultarBalancePrueba(self.uow())
+
+    # Riesgos (UC-013)
+    def listar_alertas(self) -> ListarAlertas:
+        return ListarAlertas(self.uow())
+
+    def atender_alerta(self) -> AtenderAlerta:
+        return AtenderAlerta(self.uow(), self.reloj)
+
+    # Auditoría (UC-019)
+    def consultar_auditoria(self) -> ConsultarAuditoria:
+        return ConsultarAuditoria(self.uow())
+
+    def verificar_cadena_auditoria(self) -> VerificarCadenaAuditoria:
+        return VerificarCadenaAuditoria(self.uow())
+
+    # BI (UC-018)
+    def consultar_tablero(self) -> ConsultarTablero:
+        return ConsultarTablero(self.uow(), self.reloj)
+
+    def exportar_data_lake(self) -> ExportarDataLake:
+        return ExportarDataLake(self.uow(), self.data_lake, self.reloj)
+
+    def listar_data_lake(self) -> ListarDataLake:
+        return ListarDataLake(self.data_lake)
 
     # Riesgos (UC-013), canales y BI: consumidores de eventos
     def monitorear_transaccion(self) -> MonitorearTransaccion:

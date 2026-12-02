@@ -12,6 +12,7 @@ from app.adaptadores.entrada.api_rest.routers import (
     cdt,
     clientes,
     colocacion,
+    control,
     operaciones,
     sistema,
 )
@@ -35,6 +36,10 @@ ROUTERS = [
     colocacion.router,
     operaciones.router,
     cdt.batch,
+    control.contabilidad,
+    control.riesgos,
+    control.auditoria,
+    control.bi,
     operaciones.notificaciones,
 ]
 

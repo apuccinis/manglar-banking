@@ -220,3 +220,20 @@ def test_cdt_con_renovacion_capitaliza_intereses():
     assert r.renovado and cdt.estado == EstadoCDT.VIGENTE
     assert cdt.monto == Dinero.de(5_000_000) + r.interes
     assert cdt.fecha_vencimiento == vencimiento + timedelta(days=90)
+
+
+def test_cartera_por_rangos_de_mora():
+    from app.entidades.colocacion import cartera_por_rangos
+
+    vigentes = []
+    for i, dias in enumerate([0, 5, 45, 120]):
+        c = credito("10000000")
+        c.id_credito, c.estado, c.dias_mora = i, EstadoCredito.AL_DIA if dias == 0 else EstadoCredito.EN_MORA, dias
+        c.saldo_capital = Dinero.de(1000 * (i + 1))
+        vigentes.append(c)
+    filas = {f.rango: (f.creditos, f.saldo_capital) for f in cartera_por_rangos(vigentes)}
+    assert filas["Al día"] == (1, Dinero.de(1000))
+    assert filas["1-30"] == (1, Dinero.de(2000))
+    assert filas["31-60"] == (1, Dinero.de(3000))
+    assert filas["61-90"] == (0, Dinero.cero())
+    assert filas[">90"] == (1, Dinero.de(4000))
