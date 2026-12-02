@@ -1,0 +1,79 @@
+[project]
+name = "manglar-backend"
+version = "0.1.0"
+description = "Manglar: prototipo del ERP Bancario Integral Cloud (Grupo 5, Arquitectura Clean)"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
+    "fastapi>=0.165.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "pyjwt>=2.15.1",
+    "sqlalchemy>=2.1.9",
+    "tzdata>=2026.6",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "import-linter>=2.17",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx`"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["migraciones/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+# Regla de dependencia de la Arquitectura Clean (ver docs/ARQUITECTURA.md).
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas Clean: infraestructura -> adaptadores -> casos_uso -> entidades"
+type = "layers"
+layers = [
+    "app.infraestructura",
+    "app.adaptadores",
+    "app.casos_uso",
+    "app.entidades",
+]
+
+[[tool.importlinter.contracts]]
+name = "Entidades y casos de uso no dependen de frameworks"
+type = "forbidden"
+source_modules = ["app.entidades", "app.casos_uso"]
+forbidden_modules = [
+    "fastapi",
+    "starlette",
+    "pydantic",
+    "pydantic_settings",
+    "sqlalchemy",
+    "alembic",
+    "jwt",
+    "argon2",
+    "uvicorn",
+]
+
+[[tool.importlinter.contracts]]
+name = "Adaptadores de entrada y de salida son independientes"
+type = "independence"
+modules = ["app.adaptadores.entrada", "app.adaptadores.salida"]

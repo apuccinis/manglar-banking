@@ -1,0 +1,29 @@
+# Casos de uso: trazabilidad
+
+Catálogo UC-001…UC-020 del enunciado (`docs/referencia/Especificaciones del Parcial 2026-30.pdf` p. 2-3) y su ubicación
+por módulo según la Figura 4 – Casos de uso (`docs/referencia/Parcial3_Grupo5.pdf` p. 5-6).
+
+Estados: `HECHO` (funciona de punta a punta, con test), `PARCIAL` (funciona una parte), `DISEÑADO` (no implementado; se indica cómo se haría).
+
+| UC | Caso de uso | Módulo | Clase del caso de uso | Endpoint | Pantalla | Test | Estado |
+|---|---|---|---|---|---|---|---|
+| UC-001 | Registrar y administrar clientes | Gestión de clientes | — | — | — | — | DISEÑADO (fase 1) |
+| UC-002 | Abrir cuenta de ahorro | Captación | — | — | — | — | DISEÑADO (fase 1) |
+| UC-003 | Abrir cuenta corriente | Captación | — | — | — | — | DISEÑADO (fase 1) |
+| UC-004 | Constituir y administrar CDT | Captación | — | — | — | — | DISEÑADO (fase 2) |
+| UC-005 | Consultar saldos y movimientos | Captación | — | — | — | — | DISEÑADO (fase 1) |
+| UC-006 | Solicitar crédito | Colocación | — | — | — | — | DISEÑADO (fase 2) |
+| UC-007 | Evaluar y aprobar crédito | Colocación | — | — | — | — | DISEÑADO (fase 2) |
+| UC-008 | Desembolsar crédito | Colocación | — | — | — | — | DISEÑADO (fase 2) |
+| UC-009 | Administrar cuotas y amortizaciones | Colocación | — | — | — | — | DISEÑADO (fase 2) |
+| UC-010 | Gestionar pagos y recaudos | Operaciones y pagos | — | — | — | — | DISEÑADO (fase 1) |
+| UC-011 | Gestionar cartera y cobranza | Colocación | — | — | — | — | DISEÑADO (fase 4) |
+| UC-012 | Gestionar contabilidad bancaria | Gestión financiera | — | — | — | — | DISEÑADO (fase 3) |
+| UC-013 | Administrar riesgos financieros | Riesgos | — | — | — | — | DISEÑADO (fase 3) |
+| UC-014 | Generar informes regulatorios | Gobierno y seguridad | — | — | — | — | DISEÑADO (fase 4) |
+| UC-015 | Gestionar identidades y accesos | Gobierno y seguridad | `gobierno.autenticacion.IniciarSesion` | `POST /api/v1/auth/login`, `GET /api/v1/auth/yo` | Login, menú por rol | `tests/api/test_sistema_y_auth.py` | PARCIAL (login y roles; falta administrar usuarios) |
+| UC-016 | Administrar infraestructura Cloud | Gobierno y seguridad | — | `GET /health` | — | `tests/api/test_sistema_y_auth.py` | PARCIAL (solo health) |
+| UC-017 | Gestionar respaldo y recuperación | Gobierno y seguridad | — | — | — | — | DISEÑADO (fase 4) |
+| UC-018 | Gestionar Data Lake y BI | BI y analítica | — | — | — | — | DISEÑADO (fase 3) |
+| UC-019 | Gestionar auditoría y trazabilidad | Gobierno y seguridad | — | — | — | — | DISEÑADO (fase 3) |
+| UC-020 | Administrar canales digitales | Canales digitales | — | — | — | — | DISEÑADO (fase 4) |

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# Datos locales y salidas simuladas (no se commitean)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+.env
+salidas/
+respaldos/
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
