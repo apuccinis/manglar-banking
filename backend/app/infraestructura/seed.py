@@ -59,6 +59,10 @@ USUARIOS_INTERNOS: list[tuple[str, Rol, str, str | None]] = [
     ("cajero.bucaramanga", Rol.CAJERO, "Diego Pinzón (cajero)", "Bucaramanga"),
     ("analista.bogota", Rol.ANALISTA_CREDITO, "Camilo Torres (analista de crédito)", "Bogotá"),
     ("gerente.bogota", Rol.GERENTE_OFICINA, "Marcela Díaz (gerente de oficina)", "Bogotá"),
+    ("gerente.medellin", Rol.GERENTE_OFICINA, "Alejandro Uribe (gerente de oficina)", "Medellín"),
+    ("gerente.cali", Rol.GERENTE_OFICINA, "Carolina Lozano (gerente de oficina)", "Cali"),
+    ("gerente.barranquilla", Rol.GERENTE_OFICINA, "Rafael Charris (gerente de oficina)", "Barranquilla"),
+    ("gerente.bucaramanga", Rol.GERENTE_OFICINA, "Adriana Rueda (gerente de oficina)", "Bucaramanga"),
     ("director.financiero", Rol.DIRECTOR_FINANCIERO, "Ricardo Méndez (director financiero)", None),
     ("oficial.riesgos", Rol.OFICIAL_RIESGOS, "Paula Herrera (oficial de riesgos)", None),
     ("oficial.seguridad", Rol.OFICIAL_SEGURIDAD, "Julián Castro (oficial de seguridad)", None),
@@ -393,10 +397,11 @@ class Sembrador:
         hasta: str = "DESEMBOLSADO",
     ) -> None:
         analista = actor_de("analista.bogota", Rol.ANALISTA_CREDITO, "Bogotá")
+        ciudad = demo.cliente.ciudad
         aprobador = (
             analista
             if monto <= 50_000_000
-            else actor_de("gerente.bogota", Rol.GERENTE_OFICINA, "Bogotá")
+            else actor_de(f"gerente.{_SLUG[ciudad]}", Rol.GERENTE_OFICINA, ciudad)
             if monto <= 200_000_000
             else actor_de("director.financiero", Rol.DIRECTOR_FINANCIERO)
         )

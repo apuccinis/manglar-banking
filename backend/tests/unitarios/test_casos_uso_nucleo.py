@@ -234,3 +234,31 @@ def test_rafaga_de_debitos_genera_alerta_de_fraude(entorno):
         retirar.ejecutar(ComandoEfectivo(CAJERO, cuenta.numero_cuenta, Dinero(Decimal("10000"))))
     alertas = MonitorearTransaccion(uow, reloj, pub).ejecutar(pub.eventos[-1])
     assert TipoRiesgo.FRAUDE in [a.tipo_riesgo for a in alertas]
+
+
+# ---------- UC-002 / UC-003 por canal digital
+
+
+def test_cliente_abre_su_propia_cuenta_por_canal_digital(entorno):
+    uow, reloj, pub = entorno
+    r = vincular(entorno)
+    cliente = Actor("cliente", Rol.CLIENTE_PERSONAL, id_cliente=r.cliente.id_cliente)
+    caso = AbrirCuenta(uow, reloj, pub)
+    cuenta = caso.ejecutar(ComandoAbrirCuenta(cliente, r.cliente.id_cliente, TipoCuenta.AHORRO, None, CodigoCanal.WEB))
+    assert cuenta.numero_cuenta.startswith("40")
+    with pytest.raises(AccesoDenegado):  # los clientes no operan por OFICINA
+        caso.ejecutar(ComandoAbrirCuenta(cliente, r.cliente.id_cliente, TipoCuenta.AHORRO, None, CodigoCanal.OFICINA))
+    with pytest.raises(AccesoDenegado):  # ni abren cuentas a nombre de otro
+        caso.ejecutar(ComandoAbrirCuenta(cliente, 999, TipoCuenta.AHORRO, None, CodigoCanal.WEB))
+
+
+def test_cliente_no_solicita_sobregiro_por_canal_digital(entorno):
+    from app.entidades.errores import DatoInvalido
+
+    uow, reloj, pub = entorno
+    r = vincular(entorno)
+    cliente = Actor("cliente", Rol.CLIENTE_PERSONAL, id_cliente=r.cliente.id_cliente)
+    with pytest.raises(DatoInvalido, match="oficina"):
+        AbrirCuenta(uow, reloj, pub).ejecutar(
+            ComandoAbrirCuenta(cliente, r.cliente.id_cliente, TipoCuenta.CORRIENTE, Dinero.de(500_000), CodigoCanal.WEB)
+        )

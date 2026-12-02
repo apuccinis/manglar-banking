@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
 from app.casos_uso.clientes.administrar import obtener_cliente
-from app.casos_uso.comun import Auditor, cuenta_por_id, cuenta_por_numero
+from app.casos_uso.comun import Auditor, cuenta_por_id, cuenta_por_numero, exigir_canal
 from app.casos_uso.puertos.salida import (
     FiltroTransacciones,
     Pagina,
@@ -15,8 +15,9 @@ from app.casos_uso.puertos.salida import (
 from app.entidades.captacion import CDT, CuentaDeposito, TipoCuenta, generar_numero_cuenta
 from app.entidades.clientes import Cliente
 from app.entidades.colocacion import Credito
+from app.entidades.errores import DatoInvalido
 from app.entidades.eventos import CuentaAbierta
-from app.entidades.gobierno import Actor, Permiso
+from app.entidades.gobierno import Actor, CodigoCanal, Permiso
 from app.entidades.operaciones import Transaccion
 from app.entidades.valores import Dinero
 
@@ -27,9 +28,12 @@ class ComandoAbrirCuenta:
     id_cliente: int
     tipo: TipoCuenta
     cupo_sobregiro: Dinero | None = None
+    canal: CodigoCanal = CodigoCanal.OFICINA
 
 
 class AbrirCuenta:
+    """El asesor abre cuentas en oficina; el cliente, por sus canales digitales (sin cupo de sobregiro)."""
+
     def __init__(self, uow: UnidadDeTrabajo, reloj: Reloj, publicador: PublicadorEventos):
         self._uow = uow
         self._reloj = reloj
@@ -39,7 +43,10 @@ class AbrirCuenta:
     def ejecutar(self, c: ComandoAbrirCuenta) -> CuentaDeposito:
         c.actor.exigir(Permiso.ABRIR_PRODUCTOS)
         c.actor.exigir_dueno(c.id_cliente)
+        if c.actor.es_cliente and c.cupo_sobregiro is not None and not c.cupo_sobregiro.es_cero:
+            raise DatoInvalido("El cupo de sobregiro se solicita en una oficina con un asesor.")
         with self._uow as uow:
+            exigir_canal(uow, c.actor, c.canal)
             cliente = obtener_cliente(uow, c.id_cliente)
             numero = generar_numero_cuenta(c.tipo, uow.cuentas.siguiente_consecutivo(c.tipo))
             cuenta = CuentaDeposito.abrir(cliente, c.tipo, numero, self._reloj.hoy(), c.cupo_sobregiro)
@@ -50,7 +57,12 @@ class AbrirCuenta:
                 "CuentaDeposito",
                 "ABRIR",
                 cuenta.id_cuenta,
-                {"numero_cuenta": numero, "tipo": c.tipo.value, "cupo_sobregiro": str(cuenta.cupo_sobregiro)},
+                {
+                    "numero_cuenta": numero,
+                    "tipo": c.tipo.value,
+                    "cupo_sobregiro": str(cuenta.cupo_sobregiro),
+                    "canal": c.canal.value,
+                },
             )
             uow.commit()
         assert cuenta.id_cuenta is not None

@@ -146,3 +146,33 @@ def test_cierre_diario_es_idempotente_y_marca_mora(entorno):
     with uow:
         credito = uow.creditos.obtener(id_credito)
     assert credito.estado == EstadoCredito.EN_MORA and credito.dias_mora == 10
+
+
+# ---------- el gerente de oficina supervisa solo su ciudad
+
+
+def test_gerente_de_otra_ciudad_no_aprueba_ni_ve_el_credito(entorno):
+    from app.casos_uso.colocacion.creditos import ListarCreditos
+
+    uow, reloj, pub = entorno
+    _, _, id_credito, _ = credito_aprobado(entorno)  # cliente de Bogotá
+    gerente_medellin = Actor("gerente.medellin", Rol.GERENTE_OFICINA, ciudad="Medellín")
+    with pytest.raises(AccesoDenegado, match="Medellín"):
+        DecidirCredito(uow, reloj, pub).ejecutar(ComandoDecidirCredito(gerente_medellin, id_credito, True))
+    with pytest.raises(AccesoDenegado):
+        ConsultarCredito(uow).ejecutar(gerente_medellin, id_credito)
+    assert ListarCreditos(uow).ejecutar(gerente_medellin, None) == []
+
+    gerente_bogota = Actor("gerente.bogota", Rol.GERENTE_OFICINA, ciudad="Bogotá")
+    assert [i.credito.id_credito for i in ListarCreditos(uow).ejecutar(gerente_bogota, None)] == [id_credito]
+    aprobado = DecidirCredito(uow, reloj, pub).ejecutar(ComandoDecidirCredito(gerente_bogota, id_credito, True))
+    assert aprobado.estado == EstadoCredito.APROBADO
+
+
+def test_analista_y_director_no_tienen_restriccion_de_ciudad(entorno):
+    from app.casos_uso.colocacion.creditos import ListarCreditos
+
+    uow, *_ = entorno
+    credito_aprobado(entorno)
+    for actor in (Actor("a", Rol.ANALISTA_CREDITO, ciudad="Cali"), Actor("d", Rol.DIRECTOR_FINANCIERO)):
+        assert len(ListarCreditos(uow).ejecutar(actor, None)) == 1

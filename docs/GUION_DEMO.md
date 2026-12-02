@@ -24,7 +24,8 @@ base nueva: todos los pasos responden como se describe.
 
 ## Extras si sobra tiempo
 
-- `cliente.personal` → **Mis productos**, **Transferencias** (con referencia `RECHAZO` la pasarela ACH rechaza) y
+- `gerente.medellin` → **Bandeja de créditos**: solo ve clientes de Medellín; el crédito de Carolina (Bogotá) no aparece.
+- `cliente.personal` → **Abrir cuenta** desde el portal, **Mis productos**, **Transferencias** (con referencia `RECHAZO` la pasarela ACH rechaza) y
   notificaciones simuladas.
 - `admin.ti` → **Infraestructura y canales**: deshabilitar el canal `WEB` y mostrar que una transferencia del cliente
   se rechaza con `CANAL_DESHABILITADO`; ejecutar el cierre diario; crear un respaldo.

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../../api/cliente'
 import type { Notificacion, Posicion } from '../../api/tipos'
 import { useSesion } from '../../auth/sesion'
-import { Cargando, Estado, Tabla, Tarjeta, Titulo } from '../../ui/componentes'
+import { Boton, Cargando, Estado, Tabla, Tarjeta, Titulo } from '../../ui/componentes'
 import { cop, fecha, fechaHora, porcentaje, texto } from '../../ui/formato'
 
 export function useProductos(idCliente: number | null | undefined) {
@@ -85,7 +85,14 @@ export function MisProductos() {
 
   return (
     <>
-      <Titulo sub={productos.data ? `${productos.data.cliente.tipo_documento} ${productos.data.cliente.numero_documento}` : undefined}>
+      <Titulo
+        sub={productos.data ? `${productos.data.cliente.tipo_documento} ${productos.data.cliente.numero_documento}` : undefined}
+        acciones={
+          <Link to="/abrir-cuenta">
+            <Boton variante="secundario">Abrir cuenta</Boton>
+          </Link>
+        }
+      >
         Mis productos
       </Titulo>
       {!productos.data ? (

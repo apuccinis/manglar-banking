@@ -167,6 +167,12 @@ tablas, columnas y tipos. Estas son las extensiones, todas opcionales (nullable)
 23. **Docker.** `docker-compose.yml` levanta el backend (migraciones + seed + uvicorn) y el frontend servido por nginx,
     que hace de proxy hacia la API. No se probó en la máquina de desarrollo (sin Docker instalado); la CI de GitHub
     Actions corre lint, import-linter, tests, migraciones + seed y el build del frontend.
+24. **El gerente supervisa su ciudad.** Un `GERENTE_OFICINA` solo ve en la bandeja y en la cartera los créditos de
+    clientes de su ciudad, y solo los puede evaluar, aprobar o rechazar si son de su ciudad (`Actor.exigir_ciudad`,
+    en `entidades/gobierno.py`). Analistas y comité (director financiero) no tienen esa restricción. Hay un gerente
+    demo por ciudad.
+25. **Apertura de cuenta por canal digital.** El cliente abre su propia cuenta de ahorros o corriente desde el portal
+    (canal WEB, MOVIL o CORPORATIVO). El cupo de sobregiro solo se otorga en oficina, con un asesor.
 
 ## Del prototipo al caso real
 

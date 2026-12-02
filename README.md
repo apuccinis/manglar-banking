@@ -43,12 +43,12 @@ Contraseña de todos: **`Demo2026!`** (credenciales de prueba, solo para uso loc
 
 | Usuario | Rol | Qué puede hacer |
 |---|---|---|
-| `cliente.personal` | Cliente personal | Ver productos y movimientos, transferir (interna y ACH), pagar PSE y cuotas, constituir CDT, solicitar crédito |
+| `cliente.personal` | Cliente personal | Abrir cuentas, ver productos y movimientos, transferir (interna y ACH), pagar PSE y cuotas, constituir CDT, solicitar crédito |
 | `cliente.empresa` | Cliente corporativo | Lo mismo por el portal empresarial (canal CORPORATIVO) |
 | `asesor.bogota` (y `.medellin`, `.cali`, `.barranquilla`, `.bucaramanga`) | Asesor comercial | Vincular y actualizar clientes, abrir cuentas, constituir CDT, radicar créditos |
 | `cajero.bogota` (y las otras cuatro ciudades) | Cajero | Consignaciones, retiros y pagos de cuotas en oficina |
 | `analista.bogota` | Analista de crédito | Evaluar, aprobar hasta $ 50.000.000, desembolsar, cartera y cobranza |
-| `gerente.bogota` | Gerente de oficina | Lo del analista, aprobando hasta $ 200.000.000 |
+| `gerente.bogota` (y `.medellin`, `.cali`, `.barranquilla`, `.bucaramanga`) | Gerente de oficina | Lo del analista, aprobando hasta $ 200.000.000, solo para clientes de su ciudad |
 | `director.financiero` | Director financiero | Contabilidad, balance de prueba, comité de crédito (sin tope), tablero BI |
 | `oficial.riesgos` | Oficial de riesgos | Alertas AML, fraude y crédito; informes regulatorios |
 | `oficial.seguridad` | Oficial de seguridad | Usuarios y roles |

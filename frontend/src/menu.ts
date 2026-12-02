@@ -7,6 +7,7 @@ export const MENU: OpcionMenu[] = [
   { ruta: '/', etiqueta: 'Inicio', permiso: null, grupo: 'General' },
   // Portal web / app / portal empresarial
   { ruta: '/mis-productos', etiqueta: 'Mis productos', permiso: 'VER_PRODUCTOS_PROPIOS', grupo: 'Portal del cliente' },
+  { ruta: '/abrir-cuenta', etiqueta: 'Abrir cuenta', permiso: 'VER_PRODUCTOS_PROPIOS', grupo: 'Portal del cliente' },
   { ruta: '/transferencias', etiqueta: 'Transferencias', permiso: 'OPERAR_CANAL_DIGITAL', grupo: 'Portal del cliente' },
   { ruta: '/pagos', etiqueta: 'Pagos PSE', permiso: 'OPERAR_CANAL_DIGITAL', grupo: 'Portal del cliente' },
   { ruta: '/cdt', etiqueta: 'Constituir CDT', permiso: 'VER_PRODUCTOS_PROPIOS', grupo: 'Portal del cliente' },

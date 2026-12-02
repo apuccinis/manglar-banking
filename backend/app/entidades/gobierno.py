@@ -122,6 +122,15 @@ class Actor:
         if self.es_cliente and self.id_cliente != id_cliente:
             raise AccesoDenegado("El producto no pertenece al cliente autenticado.")
 
+    @property
+    def ciudad_supervisada(self) -> str | None:
+        """El gerente de oficina supervisa solo su ciudad; los demás roles no tienen esa restricción."""
+        return self.ciudad if self.rol == Rol.GERENTE_OFICINA else None
+
+    def exigir_ciudad(self, ciudad: str) -> None:
+        if self.ciudad_supervisada is not None and ciudad != self.ciudad_supervisada:
+            raise AccesoDenegado(f"El gerente de {self.ciudad_supervisada} solo gestiona clientes de su ciudad.")
+
 
 ACTOR_SISTEMA = Actor(username="sistema", rol=Rol.ADMIN_TI)
 

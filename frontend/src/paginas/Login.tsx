@@ -10,6 +10,7 @@ const DEMO = [
   ['cajero.bogota', 'Cajero'],
   ['analista.bogota', 'Analista de crédito'],
   ['gerente.bogota', 'Gerente de oficina'],
+  ['gerente.medellin', 'Gerente Medellín'],
   ['director.financiero', 'Director financiero'],
   ['oficial.riesgos', 'Oficial de riesgos'],
   ['oficial.seguridad', 'Oficial de seguridad'],

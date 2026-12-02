@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/cliente'
+import { useSesion } from '../../auth/sesion'
 import type { ItemBandeja } from '../../api/tipos'
 import { Estado, Tabla, Tarjeta, Titulo } from '../../ui/componentes'
 import { cop, texto } from '../../ui/formato'
@@ -17,6 +18,8 @@ const FILTROS: [string, string[]][] = [
 
 export function BandejaCreditos() {
   const navegar = useNavigate()
+  const { sesion } = useSesion()
+  const soloCiudad = sesion?.rol === 'GERENTE_OFICINA' ? sesion.ciudad : null
   const [filtro, setFiltro] = useState(0)
   const estados = FILTROS[filtro][1]
   const q = useQuery({
@@ -29,6 +32,9 @@ export function BandejaCreditos() {
       <Titulo sub="Atribuciones: analista hasta $ 50.000.000 · gerente hasta $ 200.000.000 · por encima, comité (director financiero)">
         Bandeja de créditos
       </Titulo>
+      {soloCiudad && (
+        <p className="-mt-3 mb-4 text-sm text-manglar-800/70">Como gerente de oficina ves solo los créditos de clientes de {soloCiudad}.</p>
+      )}
       <div className="mb-4 flex flex-wrap gap-2">
         {FILTROS.map(([nombre], i) => (
           <button

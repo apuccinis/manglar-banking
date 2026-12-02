@@ -69,3 +69,46 @@ def test_estado_de_plataforma_y_cartera(cliente_http, token):
     assert "TransaccionRegistrada" in estado["bus_eventos"]
     cartera = cliente_http.get("/api/v1/cartera", headers=token("analista.bogota")).json()
     assert [f["rango"] for f in cartera["rangos"]] == ["Al día", "1-30", "31-60", "61-90", ">90"]
+
+
+def test_cliente_abre_cuenta_desde_el_portal_y_gerente_ve_solo_su_ciudad(cliente_http, token):
+    id_cliente, _ = preparar_cuenta(cliente_http, token)  # cliente de Bogotá
+    r = cliente_http.post(
+        "/api/v1/usuarios",
+        headers=token("oficial.seguridad"),
+        json={
+            "username": "ana.portal",
+            "nombre": "Ana Pérez",
+            "rol": "CLIENTE_PERSONAL",
+            "contrasena_inicial": "Clave2026!",
+            "id_cliente": id_cliente,
+        },
+    )
+    assert r.status_code == 201, r.text
+    portal = token_de(cliente_http, "ana.portal", "Clave2026!")
+    r = cliente_http.post("/api/v1/cuentas", headers=portal, json={"tipo": "CORRIENTE", "canal": "WEB"})
+    assert r.status_code == 201, r.text
+    assert r.json()["id_cliente"] == id_cliente and r.json()["cupo_sobregiro"] == "0.00"
+
+    asesor = token("asesor.bogota")
+    r = cliente_http.post(
+        "/api/v1/creditos",
+        headers=asesor,
+        json={"id_cliente": id_cliente, "linea": "LIBRE_INVERSION", "monto": "80000000", "plazo_meses": 24},
+    )
+    id_credito = r.json()["id_credito"]
+    cliente_http.post(f"/api/v1/creditos/{id_credito}/evaluacion", headers=token("analista.bogota"))
+    medellin = token_de(cliente_http, "gerente.medellin", "Demo2026!")
+    assert cliente_http.get("/api/v1/creditos", headers=medellin).json() == []
+    r = cliente_http.post(f"/api/v1/creditos/{id_credito}/decision", headers=medellin, json={"aprobar": True})
+    assert r.status_code == 403
+    r = cliente_http.post(
+        f"/api/v1/creditos/{id_credito}/decision", headers=token("gerente.bogota"), json={"aprobar": True}
+    )
+    assert r.status_code == 200
+
+
+def token_de(cliente_http, usuario, contrasena):
+    r = cliente_http.post("/api/v1/auth/login", json={"username": usuario, "contrasena": contrasena})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['token']}"}

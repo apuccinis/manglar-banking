@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useSesion } from './auth/sesion'
 import { Marco } from './layout/Marco'
+import { AbrirCuentaPortal } from './paginas/cliente/AbrirCuentaPortal'
 import { ConstituirCDT } from './paginas/cliente/ConstituirCDT'
 import { MisProductos } from './paginas/cliente/MisProductos'
 import { Movimientos } from './paginas/cliente/Movimientos'
@@ -42,6 +43,7 @@ export function Aplicacion() {
       <Route element={<Marco />}>
         <Route index element={<Inicio />} />
         <Route path="mis-productos" element={p('VER_PRODUCTOS_PROPIOS', <MisProductos />)} />
+        <Route path="abrir-cuenta" element={p('ABRIR_PRODUCTOS', <AbrirCuentaPortal />)} />
         <Route path="transferencias" element={p('OPERAR_CANAL_DIGITAL', <Transferir />)} />
         <Route path="pagos" element={p('OPERAR_CANAL_DIGITAL', <PagarPSE />)} />
         <Route path="cuentas/:numero" element={<Movimientos />} />

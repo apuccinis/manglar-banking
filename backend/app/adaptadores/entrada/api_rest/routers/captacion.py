@@ -17,15 +17,18 @@ from app.adaptadores.entrada.api_rest.schemas.comunes import (
 )
 from app.casos_uso.captacion.cuentas import ComandoAbrirCuenta
 from app.entidades.captacion import TipoCuenta
+from app.entidades.errores import DatoInvalido
+from app.entidades.gobierno import CodigoCanal
 from app.entidades.valores import Dinero
 
 router = APIRouter(prefix="/api/v1/cuentas", tags=["Captación"])
 
 
 class AbrirCuentaEntrada(BaseModel):
-    id_cliente: int
+    id_cliente: int | None = Field(default=None, description="Lo toma del token si es un cliente")
     tipo: TipoCuenta
     cupo_sobregiro: Decimal | None = Field(default=None, ge=0, decimal_places=2)
+    canal: CodigoCanal = CodigoCanal.WEB
 
 
 class ExtractoSalida(BaseModel):
@@ -39,8 +42,12 @@ class ExtractoSalida(BaseModel):
     "", response_model=CuentaSalida, status_code=status.HTTP_201_CREATED, summary="Abrir cuenta de ahorro o corriente"
 )
 def abrir(entrada: AbrirCuentaEntrada, actor: ActorActual, fabrica: Fabrica) -> CuentaSalida:
+    id_cliente = actor.id_cliente if actor.es_cliente else entrada.id_cliente
+    if id_cliente is None:
+        raise DatoInvalido("Indica el cliente titular de la cuenta.")
     cupo = Dinero(entrada.cupo_sobregiro) if entrada.cupo_sobregiro is not None else None
-    cuenta = fabrica.abrir_cuenta().ejecutar(ComandoAbrirCuenta(actor, entrada.id_cliente, entrada.tipo, cupo))
+    canal = entrada.canal if actor.es_cliente else CodigoCanal.OFICINA
+    cuenta = fabrica.abrir_cuenta().ejecutar(ComandoAbrirCuenta(actor, id_cliente, entrada.tipo, cupo, canal))
     return cuenta_salida(cuenta)
 
 

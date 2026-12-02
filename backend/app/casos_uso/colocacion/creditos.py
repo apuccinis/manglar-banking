@@ -128,6 +128,7 @@ class EvaluarCredito:
         with self._uow as uow:
             credito = obtener_credito(uow, id_credito)
             cliente = obtener_cliente(uow, credito.id_cliente)
+            actor.exigir_ciudad(cliente.ciudad)
             credito.iniciar_evaluacion()
             puntaje = self._central.consultar_puntaje(cliente.tipo_documento, cliente.numero_documento)
             expedientes = uow.expedientes.por_cliente(cliente.id_cliente or 0)
@@ -186,6 +187,7 @@ class DecidirCredito:
         try:
             with self._uow as uow:
                 credito = obtener_credito(uow, c.id_credito)
+                c.actor.exigir_ciudad(obtener_cliente(uow, credito.id_cliente).ciudad)
                 if c.aprobar:
                     credito.aprobar(c.actor.rol)
                 else:
@@ -375,9 +377,11 @@ class ConsultarCredito:
             if not actor.es_cliente:
                 actor.exigir(Permiso.VER_CREDITOS)
             actor.exigir_dueno(credito.id_cliente)
+            cliente = obtener_cliente(uow, credito.id_cliente)
+            actor.exigir_ciudad(cliente.ciudad)
             return DetalleCredito(
                 credito,
-                obtener_cliente(uow, credito.id_cliente),
+                cliente,
                 uow.creditos.cuotas(id_credito),
                 uow.evaluaciones.por_referencia(referencia_credito(id_credito)),
                 cuota_fija(credito.monto, credito.tasa_ea, credito.plazo_meses),
@@ -401,4 +405,9 @@ class ListarCreditos:
         with self._uow as uow:
             creditos = uow.creditos.listar(estados)
             clientes = {i: uow.clientes.obtener(i) for i in {c.id_cliente for c in creditos}}
-            return [ItemBandeja(c, cl) for c in creditos if (cl := clientes[c.id_cliente]) is not None]
+            ciudad = actor.ciudad_supervisada
+            return [
+                ItemBandeja(c, cl)
+                for c in creditos
+                if (cl := clientes[c.id_cliente]) is not None and (ciudad is None or cl.ciudad == ciudad)
+            ]

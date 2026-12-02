@@ -43,6 +43,11 @@ class ConsultarCartera:
         actor.exigir(Permiso.GESTIONAR_CARTERA)
         with self._uow as uow:
             creditos = uow.creditos.listar(list(ESTADOS_VIGENTES))
+            if actor.ciudad_supervisada is not None:
+                clientes = {i: uow.clientes.obtener(i) for i in {c.id_cliente for c in creditos}}
+                creditos = [
+                    c for c in creditos if (cl := clientes[c.id_cliente]) and cl.ciudad == actor.ciudad_supervisada
+                ]
             en_mora = []
             for c in sorted(creditos, key=lambda x: -x.dias_mora):
                 if c.estado != EstadoCredito.EN_MORA:
@@ -74,6 +79,7 @@ class GestionarCobranza:
                 raise DatoInvalido("Solo se gestiona cobranza sobre créditos en mora.")
             cliente = uow.clientes.obtener(credito.id_cliente)
             assert cliente is not None
+            actor.exigir_ciudad(cliente.ciudad)
             vencido = sum(
                 (q.valor for q in uow.creditos.cuotas(id_credito) if q.estado == EstadoCuota.VENCIDA), Dinero.cero()
             )
