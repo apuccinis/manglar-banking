@@ -5,6 +5,10 @@ por módulo según la Figura 4 – Casos de uso (`docs/referencia/Parcial3_Grupo
 
 Estados: `HECHO` (funciona de punta a punta, con test), `PARCIAL` (funciona una parte), `DISEÑADO` (no implementado; se indica cómo se haría).
 
+Las clases están en `backend/app/casos_uso/`; los tests en `backend/tests/unitarios/` (casos de uso con repositorios falsos
+en memoria) y `backend/tests/api/` (API contra SQLite en memoria). Resumen: 19 `HECHO`, 1 `PARCIAL` (UC-016), 0 `DISEÑADO`;
+las partes no implementadas de algunos casos se anotan en su fila.
+
 | UC | Caso de uso | Módulo | Clase del caso de uso | Endpoint | Pantalla | Test | Estado |
 |---|---|---|---|---|---|---|---|
 | UC-001 | Registrar y administrar clientes | Gestión de clientes | `clientes.vincular.VincularCliente`, `clientes.administrar.{BuscarClientes, ConsultarCliente, ActualizarCliente}` | `POST/GET /api/v1/clientes`, `GET/PATCH /api/v1/clientes/{id}` | Oficina › Clientes, Vincular cliente, Ficha | `test_casos_uso_nucleo.py` (vincular, duplicado, lista restrictiva, permisos), `test_api_nucleo.py` | HECHO |
@@ -27,3 +31,19 @@ Estados: `HECHO` (funciona de punta a punta, con test), `PARCIAL` (funciona una 
 | UC-018 | Gestionar Data Lake y BI | BI y analítica | `bi.tablero.{ConsultarTablero, ExportarDataLake, ListarDataLake}`, `bi.data_lake.RegistrarEventoEnDataLake` (consumidor) | `GET /api/v1/bi/tablero`, `POST /api/v1/bi/exportaciones`, `GET /api/v1/bi/data-lake` | Control › Tablero BI | `test_api_control.py` | HECHO (modelos predictivos: DISEÑADO, se entrenarían sobre `salidas/data_lake/curado`) |
 | UC-019 | Gestionar auditoría y trazabilidad | Gobierno y seguridad | `gobierno.auditoria.{ConsultarAuditoria, VerificarCadenaAuditoria}` (+ `casos_uso.comun.Auditor` en cada escritura) | `GET /api/v1/auditoria`, `GET /api/v1/auditoria/verificacion` | Control › Auditoría | `test_reglas_dominio.py` (cadena, alteración, borrado), `test_api_control.py` (alteración en BD) | HECHO |
 | UC-020 | Administrar canales digitales | Canales digitales | `canales.administrar.AdministrarCanales`, `canales.notificaciones.{NotificarCliente, ConsultarNotificaciones}` | `GET /api/v1/canales`, `PATCH /api/v1/canales/{codigo}`, `GET /api/v1/notificaciones` | Gobierno › Infraestructura y canales; Portal › notificaciones | `test_casos_uso_nucleo.py` (canal deshabilitado), `test_api_gobierno.py` | HECHO |
+
+## Caso de uso principal
+
+"Gestionar integralmente las operaciones bancarias" → resultado: *operación financiera registrada, validada,
+contabilizada y auditada*. Se cumple en `casos_uso/comun.py::registrar_movimiento`, que usan todas las operaciones
+(UC-004, UC-008, UC-009, UC-010 y el batch): dentro de una sola unidad de trabajo valida canal y cuenta, mueve el
+saldo, registra la `Transaccion`, genera los `AsientoContable` por partida doble y agrega el `RegistroAuditoria`
+encadenado. Lo prueban `test_api_nucleo.py::test_partida_doble_se_cumple_en_toda_la_base` y
+`test_casos_uso_nucleo.py::test_retiro_sin_saldo_falla_y_no_deja_rastro`.
+
+## Adaptadores de entrada de la Figura 3 no implementados
+
+| Adaptador | Estado | Cómo se haría |
+|---|---|---|
+| BFF GraphQL (app móvil) | DISEÑADO | Un adaptador de entrada con Strawberry que expone queries/mutations y llama a los mismos casos de uso |
+| API Open Banking (OAuth 2.0) | DISEÑADO | Routers `/open-banking/v1` con scopes OAuth validados por un `ServicioTokens` del IdP; solo lectura de saldos y movimientos con consentimiento |

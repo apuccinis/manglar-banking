@@ -1,7 +1,100 @@
 # Arquitectura de Manglar
 
-> Documento en construcción por fases; se completa en la fase 5 (diagrama de capas, regla de dependencia,
-> "Del prototipo al caso real"). Las decisiones se registran a medida que se toman.
+Manglar implementa la **Arquitectura Clean** que el Grupo 5 modeló en Enterprise Architect
+(`docs/referencia/Parcial3_Grupo5.pdf`). Este documento conecta cada paquete del modelo con el código, explica cómo
+se verifica la regla de dependencia y qué cambia para llevar el prototipo a la infraestructura AWS del diagrama.
+
+## Capas: del modelo EA al código
+
+Figura 1 – ArqCleanBanco (`Parcial3_Grupo5.pdf` p. 2), con los nombres de los paquetes EA:
+
+```mermaid
+flowchart LR
+    subgraph CE["Canales de entrada"]
+        W["Portal web / app"]
+        O["Oficinas y cajas"]
+        E["Portal empresarial"]
+    end
+    subgraph INF["4. Infraestructura Frameworks, Drivers, Cloud<br/>app/infraestructura"]
+        subgraph AD["2. Adaptadores de Entrada y Salida<br/>app/adaptadores"]
+            subgraph CU["3. Casos de uso o Servicios<br/>app/casos_uso"]
+                subgraph EN["1. Capa entidades<br/>app/entidades"]
+                    ENT["Cliente · CuentaDeposito · CDT · Credito<br/>Transaccion · AsientoContable · RegistroAuditoria"]
+                end
+                MOD["Core Banking: Captación · Colocación · Operaciones<br/>Clientes · Riesgos · Gestión financiera · BI · Canales · Gobierno"]
+            end
+            IN["Entrada: controllers REST, presenters,<br/>consumidores de eventos, batch"]
+            OUT["Salida: repositorios SQLAlchemy, bus de eventos,<br/>gateways ACH/PSE, centrales, UIAF, data lake"]
+        end
+    end
+    subgraph EXT["Sistemas externos (simulados)"]
+        DB[("SQLite → Aurora PostgreSQL")]
+        PAG["ACH / PSE"]
+        CR["Centrales de riesgo"]
+        UIAF["UIAF / listas"]
+        DL["Data lake (S3)"]
+    end
+    CE --> IN --> MOD
+    MOD --> OUT --> EXT
+```
+
+| Paquete EA | Carpeta | Contiene |
+|---|---|---|
+| 1. Capa entidades o Entidades | `backend/app/entidades/` | Entidades de la Figura 2, value objects (`Dinero`, `TasaEA`, `Documento`), reglas puras, errores y eventos de dominio, `parametros.py`, `plan_cuentas.py` |
+| 3. Casos de uso o Servicios | `backend/app/casos_uso/` | Un módulo por bloque de la Figura 4 (`clientes`, `captacion`, `colocacion`, `operaciones`, `finanzas`, `riesgos`, `bi`, `canales`, `gobierno`) y `puertos/salida.py` |
+| 2. Adaptadores de Entrada y Salida | `backend/app/adaptadores/entrada/` · `backend/app/adaptadores/salida/` | Entrada: `api_rest` (routers + schemas + manejo de errores), `eventos` (consumidores), `batch` (cierre diario). Salida: `persistencia`, `eventos` (bus), `pagos`, `centrales_riesgo`, `listas_restrictivas`, `notificaciones`, `data_lake`, `reportes`, `plataforma` |
+| 4. Infraestructura Frameworks, Drivers, Cloud | `backend/app/infraestructura/` | `config.py`, `db.py`, `seguridad.py` (JWT, argon2), `contenedor.py` (composition root), `main.py`, `seed.py`, `cierre_diario.py` |
+| Canales de entrada | `frontend/` | SPA React que, según el rol, hace de portal del cliente, oficina/caja o backoffice |
+
+Los casos de uso son clases con `ejecutar(comando)`, reciben sus dependencias por constructor tipadas con los
+puertos (`typing.Protocol`) y los instancia `infraestructura/contenedor.py`, una instancia nueva por petición.
+
+## Regla de dependencia y cómo se verifica
+
+Las dependencias apuntan hacia adentro: `infraestructura → adaptadores → casos_uso → entidades`.
+
+- `entidades/` solo usa la librería estándar.
+- `casos_uso/` usa `entidades/` y sus `puertos/`; no conoce FastAPI, SQLAlchemy, Pydantic ni JWT.
+- `adaptadores/` implementa los puertos y llama a los casos de uso. Los de entrada y los de salida no se conocen entre sí.
+- `infraestructura/` es lo único que conoce todo.
+
+Tres contratos de **import-linter** en `backend/pyproject.toml` lo comprueban en cada commit y en la CI:
+
+```text
+Capas Clean: infraestructura -> adaptadores -> casos_uso -> entidades   KEPT
+Entidades y casos de uso no dependen de frameworks                      KEPT
+Adaptadores de entrada y de salida son independientes                   KEPT
+```
+
+Comando: `cd backend && uv run lint-imports`.
+
+## Una operación de punta a punta
+
+El resultado del caso de uso principal del enunciado es "operación financiera registrada, validada, contabilizada y
+auditada". En código, una consignación recorre:
+
+```mermaid
+sequenceDiagram
+    participant UI as Caja (React)
+    participant R as Router REST
+    participant CU as Consignar (caso de uso)
+    participant UoW as Unidad de trabajo
+    participant Bus as Bus de eventos
+    UI->>R: POST /api/v1/operaciones/consignaciones
+    R->>CU: ComandoEfectivo(actor, cuenta, valor)
+    CU->>UoW: BEGIN IMMEDIATE
+    CU->>UoW: canal habilitado · cuenta activa (validada)
+    CU->>UoW: saldo + Transaccion (registrada)
+    CU->>UoW: AsientoContable débito/crédito (contabilizada)
+    CU->>UoW: RegistroAuditoria con hash encadenado (auditada)
+    CU->>UoW: COMMIT
+    CU->>Bus: TransaccionRegistrada
+    Bus-->>Bus: monitoreo AML/fraude · notificación · data lake
+    R-->>UI: 201 {referencia, saldo}
+```
+
+Si cualquier paso falla (saldo insuficiente, canal deshabilitado, rechazo de la pasarela), la unidad de trabajo
+revierte todo: no queda transacción sin asientos ni asientos sin auditoría.
 
 ## Extensiones al modelo EA
 
@@ -74,3 +167,30 @@ tablas, columnas y tipos. Estas son las extensiones, todas opcionales (nullable)
 23. **Docker.** `docker-compose.yml` levanta el backend (migraciones + seed + uvicorn) y el frontend servido por nginx,
     que hace de proxy hacia la API. No se probó en la máquina de desarrollo (sin Docker instalado); la CI de GitHub
     Actions corre lint, import-linter, tests, migraciones + seed y el build del frontend.
+
+## Del prototipo al caso real
+
+La columna "caso real" sale de la Figura 5 – Infraestructura Frameworks, Drivers, Cloud (`Parcial3_Grupo5.pdf` p. 7) y
+de la tabla de componentes de la p. 8. Lo marcado como *(complemento)* no aparece en la Figura 5: es una propuesta
+para cubrir lo que pide el enunciado (p. 3, "Los componentes esperados").
+
+| Capa del enunciado | Prototipo | Caso real (AWS, diagrama del Grupo 5) | Qué cambia en el código |
+|---|---|---|---|
+| Bases de datos | SQLite en un archivo, `BEGIN IMMEDIATE`, dinero en centavos | **Aurora PostgreSQL** Multi-AZ: escritor en la zona A, réplica en la zona B; cifrado con KMS *(complemento)*; BD separadas para Core Banking y ERP (Figura 3) | `DATABASE_URL` con driver psycopg; las mismas migraciones Alembic; `DecimalExacto` pasa solo a `NUMERIC(18,2)`; `SELECT … FOR UPDATE` en el adaptador de persistencia; lecturas de BI contra la réplica. Casos de uso y entidades no cambian |
+| Bases de datos (NoSQL, caché) | — | ElastiCache (Redis) para sesiones y saldos consultados; DynamoDB para expedientes digitales *(complemento)* | Nuevos adaptadores detrás de los mismos puertos (p. ej. un `RepositorioExpedientes` en DynamoDB) |
+| Integración: event streaming | `BusEnMemoria` en el mismo proceso | **Amazon MSK (Kafka)**, un topic por dominio, con patrón *outbox* | Otra implementación de `PublicadorEventos` (productor Kafka + tabla outbox escrita en la misma UoW); los consumidores de `adaptadores/entrada/eventos/` pasan a ser consumidores Kafka |
+| Aplicaciones | Un proceso uvicorn | Microservicios en contenedores en **Amazon EKS**, nodos EC2 en subredes privadas de dos zonas, detrás de un **Application Load Balancer** | `backend/Dockerfile` listo; cada módulo de `casos_uso/` es la frontera natural de un microservicio (comparten solo `entidades/`) |
+| Balanceo y API management | Proxy de Vite / nginx | **Amazon API Gateway** + ALB | Rate limiting, cuotas y validación de tokens en el gateway |
+| Seguridad perimetral | Middleware CORS | **AWS WAF + Shield** (DDoS) | Configuración de infraestructura, sin cambios en el código |
+| Identidades y accesos | JWT con secreto local, usuarios en SQLite, argon2 | IdP corporativo (Cognito / IAM Identity Center) con MFA; OAuth 2.0 / OIDC para la API Open Banking (Figura 3); secretos en Secrets Manager *(complemento)* | Un `ServicioTokens` que valide los JWT del IdP; el RBAC de `entidades/gobierno.py` se mantiene |
+| Integraciones externas | Mocks deterministas: centrales (hash del documento), UIAF (JSON), ACH/PSE (aprueba salvo `RECHAZO`) | Datacrédito / TransUnion, UIAF, ACH, CENIT, PSE, Superfinanciera y DIAN por VPN o conectividad privada *(complemento)* y H2H | Nuevas implementaciones de `CentralRiesgo`, `ListasRestrictivas`, `PasarelaPagos`, `GeneradorReportes` |
+| Data lake y BI | JSONL particionado por fecha en `salidas/data_lake/` | **S3 Data Lake** + **Amazon Redshift** | `AlmacenDataLake` con boto3; el tablero lee de Redshift |
+| Observabilidad | Logs a consola | **CloudWatch** (logs, métricas, trazas) + **SIEM** | Logs JSON con correlation-id; la auditoría se replica a un almacén inmutable |
+| Respaldo | Copias del `.db` con la API de backup de SQLite | **AWS Backup**, snapshots y réplica de Aurora, región de recuperación (DR) | `GestorRespaldos` se reemplaza por la política de AWS Backup |
+| Procesos batch | `python -m app.infraestructura.cierre_diario` o `POST /api/v1/batch/cierre-diario` | Kubernetes CronJob o EventBridge Scheduler *(complemento)* | El mismo caso de uso `EjecutarCierreDiario` |
+| Canales | SPA React según el rol | Portal web, app móvil (BFF GraphQL, Figura 3), portal empresarial, oficinas de las cinco ciudades | Nuevos adaptadores de entrada (BFF GraphQL, API Open Banking) que llaman a los mismos casos de uso |
+
+**Por qué SQLite en el prototipo.** Es un prototipo de un usuario a la vez que debe arrancar con un comando. El caso
+real (260.000 clientes, 500 colaboradores, cinco ciudades, canales 24/7) necesita escrituras concurrentes, replicación
+y alta disponibilidad que SQLite no ofrece; por eso el diagrama del grupo usa Aurora PostgreSQL Multi-AZ. El punto que
+demuestra el prototipo es que ese cambio queda confinado al adaptador de persistencia y a `DATABASE_URL`.

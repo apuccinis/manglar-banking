@@ -46,7 +46,7 @@ Mantén esta sección al día si algo cambia.
 
 ```bash
 # Backend
-cd backend && uv sync
+cd backend && uv sync                                  # sin uv en el PATH: python -m uv …
 uv run alembic upgrade head
 uv run python -m app.infraestructura.seed            # carga datos demo
 uv run uvicorn app.infraestructura.main:app --reload  # API + Swagger en http://localhost:8000/docs
