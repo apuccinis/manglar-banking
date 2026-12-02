@@ -13,25 +13,46 @@ ficticio y todos los datos son de prueba.
 
 ## Cómo correrlo
 
-Requisitos: Python 3.12+, [uv](https://docs.astral.sh/uv/) (`pip install uv`) y Node 20+.
+**Requisitos** (instalar antes, una sola vez):
+
+- [Python 3.12 o superior](https://www.python.org/downloads/)
+- [uv](https://docs.astral.sh/uv/), el gestor de paquetes de Python: `pip install uv`
+- [Node.js 20 o superior](https://nodejs.org/) (incluye npm)
+
+**Arranque** (desde la carpeta del proyecto; los puertos 5173 y 8000 deben estar libres):
 
 ```bash
-git clone <repo> && cd manglar-banking
-./dev.sh          # Linux / macOS / Git Bash  (equivale a: make dev)
-.\dev.ps1         # Windows PowerShell
+git clone https://github.com/apuccinis/manglar-banking.git
+cd manglar-banking
+git checkout prototipo
 ```
 
-El script instala dependencias, aplica las migraciones, carga los datos demo (~10 s la primera vez) y levanta:
+```powershell
+# Windows (PowerShell). El -ExecutionPolicy Bypass evita el error
+# "la ejecución de scripts está deshabilitada" sin cambiar la configuración del equipo.
+powershell -ExecutionPolicy Bypass -File .\dev.ps1
+```
+
+```bash
+# Linux / macOS / Git Bash
+./dev.sh          # o: make dev
+```
+
+El script instala dependencias, crea la base de datos, carga los datos demo (unos 20 s la primera vez) y levanta:
 
 - Interfaz: http://localhost:5173
 - API y Swagger (agrupado por módulo): http://localhost:8000/docs
 
-Con Docker: `docker compose up --build` y abrir http://localhost:8080.
+Para detener todo: `Ctrl+C` en la misma terminal. Si `uv` quedó instalado pero no está en el PATH, los scripts usan
+`python -m uv` automáticamente.
+
+Con Docker: `docker compose up --build` y abrir http://localhost:8080 (configuración incluida, no probada en la
+máquina de desarrollo; el camino verificado es el script anterior).
 
 Otros comandos (desde `backend/`; si `uv` no está en el PATH, usa `python -m uv`):
 
 ```bash
-uv run pytest                                   # 125 tests: dominio, casos de uso y API
+uv run pytest                                   # 130 tests: dominio, casos de uso y API
 uv run ruff check . && uv run lint-imports      # estilo y regla de dependencia de la Arquitectura Clean
 uv run python -m app.infraestructura.cierre_diario   # batch de cierre diario
 make reiniciar                                  # desde la raíz: borra la BD y vuelve a sembrar
